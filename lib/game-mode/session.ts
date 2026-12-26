@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { promptFingerprint } from './hrv-registry'
 import { getLaunchQuestions } from './registry'
+import { isAboutSuffering } from './sensitive'
 import { hashSeed, shuffledCopy } from './seeded'
 import {
   GAME_RUNTIME_VERSION,
@@ -52,7 +53,8 @@ export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
   const subjectId = input.subjectId ?? 'hrv'
   const seed = input.seed ?? hashSeed(`${Date.now()}:${randomUUID()}`)
   const questionCount = Math.max(8, Math.min(12, Math.trunc(Number(input.questionCount ?? 10)) || 10))
-  const approved = getLaunchQuestions(subjectId)
+  const isFlight = !input.accessibility?.reducedMotion && !input.accessibility?.semanticMode
+  const approved = getLaunchQuestions(subjectId).filter((question) => !isFlight || !isAboutSuffering(question))
   const concepts = (input.conceptIds ?? []).filter(Boolean)
   const errorIds = new Set(input.errorQuestionIds ?? [])
   let restrictFallback = input.recipe === 'chapter_boost'

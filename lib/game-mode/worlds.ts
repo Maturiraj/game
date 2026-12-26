@@ -100,9 +100,9 @@ export function getWorldForSubject(subjectId: unknown) {
 }
 
 /** Poveznice iz hrvatske skripte i simulatora nemaju svijet, ali imaju vrstu runde. */
-export function resolveWorld(params: { world?: string; recipe?: string; chapter?: string }) {
+export function resolveWorld(params: { world?: string; recipe?: string; chapter?: string }): GameWorld | null {
   const named = GAME_WORLDS.find((item) => item.id === params.world)
   if (named) return named
-  if (params.recipe || params.chapter) return getWorldForSubject('hrv')!
-  return GAME_WORLDS[0]
+  // Bez svijeta i vrste runde otvara se izbornik predmeta.
+  return params.recipe || params.chapter ? getWorldForSubject('hrv') : null
 }

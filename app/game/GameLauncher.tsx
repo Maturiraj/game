@@ -85,9 +85,8 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
 
   return <main className="gm-shell">
     <section className="gm-launch">
-      <nav className="gm-worlds" aria-label="Predmet">
-        {GAME_WORLDS.map((item) => <a key={item.id} href={`/game?world=${item.id}`} aria-current={item.id === world.id ? 'page' : undefined}>{item.subjectName}</a>)}
-      </nav>
+      <a className="gm-back" href="/game">‹ Svi predmeti</a>
+      <p className="gm-eyebrow">{world.subjectName}</p>
       <h1>{world.title}</h1>
       <p className="gm-lead">{WORLD_LEAD}</p>
       {activeRound && <a className="gm-resume" href={`/game/runner/${activeRound}`}>Nastavi prekinutu rundu</a>}
