@@ -1,0 +1,13 @@
+const {open}=require('./lib');const fs=require('fs');const U='http://localhost:3100',B='/home/user/game/lib/game-mode/exam-bank/';
+// najdulja stvarna pitanja: po ukupnoj visini (upit + zbroj redaka odgovora)
+const all=fs.readdirSync(B).filter(f=>f.endsWith('.json')).flatMap(f=>JSON.parse(fs.readFileSync(B+f)));
+const h=r=>Math.ceil(r[3].length/30)*26+r[4].reduce((s,a)=>s+Math.ceil(a.length/34)*20+20,0);const worst=all.sort((a,b)=>h(b)-h(a)).slice(0,6);
+const run=async(w,hh,quiz)=>{const tag=`st${w}${quiz?'q':''}`;const {b,p}=await open({viewport:{width:w,height:hh},hasTouch:true,isMobile:true,deviceScaleFactor:2},tag);
+await p.goto(U+'/game?world=zracna-fronta');await p.getByRole('button',{name:'Pokreni rundu'}).waitFor();await p.waitForTimeout(300);if(quiz)await p.getByLabel('Samo kviz').check();await p.getByRole('button',{name:'Pokreni rundu'}).click();await p.getByRole('button',{name:quiz?'Kreni':'Polijeći',exact:true}).waitFor();
+const out=[];for(let i=0;i<(quiz?6:2);i++){const r=worst[i];await p.evaluate(r=>{const k=Object.keys(localStorage).find(k=>/^maturiraj:game:/.test(k));const v=JSON.parse(localStorage[k]);v.manifest.questions[0].prompt=r[3];v.manifest.questions[0].answers=r[4].map((t,i)=>({id:'ABCD'[i],text:t}));localStorage[k]=JSON.stringify(v);for(const c of Object.keys(localStorage))if(/checkpoint/.test(c))delete localStorage[c]},r);await p.reload();
+await p.getByRole('button',{name:quiz?'Kreni':'Polijeći',exact:true}).click();if(!quiz)await p.getByRole('button',{name:'Pročitano'}).waitFor({timeout:20000});await p.waitForTimeout(400);await p.shot('a'+i);
+const m=()=>p.evaluate(()=>{const H=innerHeight,q=document.querySelector('.gm-ask,.gm-question h1').getBoundingClientRect(),A=[...document.querySelectorAll('.gm-lane,.gm-answers button')].map(e=>e.getBoundingClientRect()),r=document.querySelector('.gm-ready')?.getBoundingClientRect();return {ok:q.top>=0&&A.at(-1).bottom<=H&&q.bottom<=A[0].top&&(!r||r.top>=q.bottom),visak:Math.round(A.at(-1).bottom-H),razmak:Math.round((r||A[0]).top-q.bottom)}});out.push(await m());
+if(i===0){if(quiz)await p.locator('.gm-answers button').first().tap();else{await p.getByRole('button',{name:'Pročitano'}).tap();await p.locator('.gm-lane').first().tap()}
+await p.locator('.gm-feedback').waitFor({timeout:12000});await p.waitForTimeout(300);await p.shot('f');out.push(await p.evaluate(()=>{const e=document.querySelector('.gm-feedback .gm-primary').getBoundingClientRect();return{dalje:e.bottom<=innerHeight}}))}}
+console.log(tag,JSON.stringify(out),p.errs);await b.close()};
+Promise.all([run(390,844),run(360,640),run(390,844,true),run(360,640,true)]).catch(e=>console.log(e.message.slice(0,400)))
