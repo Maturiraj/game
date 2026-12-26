@@ -18,3 +18,16 @@ BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 banka.py
 - `usporedi.py POV GEO` neovisno provjerava banku drugim čitačem PDF-a: ključ po položaju na stranici i tekst svih odgovora.
 - `indeksi.py` vraća eksponente i indekse prema položaju znakova u PDF-u. Nesigurna pitanja odbacuje.
 - `odbaceno.txt` navodi pitanja izbačena nakon pregleda, s razlogom. `slova.txt` navodi pitanja iz kojih je uklonjena zalutala oznaka.
+
+## Matematika i engleski
+
+Dolaze iz uređenih ispita modula `ispiti`, zajedno s objašnjenjima. Potrebna je sastavljena aplikacija:
+
+```
+APP=/put/do/app node matematika.mjs && APP=/put/do/app python3 engleski.py
+BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 uredeni.py
+```
+
+- Engleski uzima samo rečenice u kojima je jedan odgovor jednoznačan i bez cijelog teksta.
+- `kljuc2.py` uspoređuje ključeve sa službenima, a `vjerno.py` tekst s izvornim knjižicama.
+- `bez-objasnjenja.txt` navodi pitanja čije je objašnjenje bilo netočno ili nedovršeno, pa se ne prikazuje.

@@ -3,7 +3,7 @@ export type GameQuestionMode = 'runner' | 'classic_quiz' | 'post_check'
 export type ReviewStatus = 'candidate' | 'approved' | 'rejected' | 'flagged'
 
 /** Predmeti koje igra poznaje. Dostupan je samo onaj koji ima svijet i pitanja. */
-export const GAME_SUBJECTS = ['hrv', 'pov', 'geo', 'bio', 'kem', 'fiz', 'soc', 'psi', 'pig', 'fil', 'inf', 'eti', 'vje', 'gla'] as const
+export const GAME_SUBJECTS = ['hrv', 'mat', 'eng', 'pov', 'geo', 'bio', 'kem', 'fiz', 'soc', 'psi', 'pig', 'fil', 'inf', 'eti', 'vje', 'gla'] as const
 export type GameSubjectId = (typeof GAME_SUBJECTS)[number]
 
 export type GameQuestion = {
