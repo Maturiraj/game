@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { readActiveRound, readMistakes, rememberRound } from '@/lib/game-mode/local-round'
 import type { GameRecipe } from '@/lib/game-mode/types'
-import { GAME_WORLDS } from '@/lib/game-mode/worlds'
+import { GAME_WORLDS, WORLD_LEAD } from '@/lib/game-mode/worlds'
 import { trackEvent } from '@/lib/analytics/tracker'
 
 const RECIPES: Array<{ id: GameRecipe; title: string; description: string; icon: string }> = [
   { id: 'quick_review', title: 'Brzo ponavljanje', description: '10 pitanja, oko 5 minuta', icon: '⚡' },
-  { id: 'mistake_review', title: 'Ponovi pogreške', description: 'Pogrešna pitanja iz svih tema i srodni koncepti', icon: '↻' },
+  { id: 'mistake_review', title: 'Ponovi pogreške', description: 'Pitanja na kojima si zapeo ili zapela', icon: '↻' },
   { id: 'chapter_boost', title: 'Chapter Boost', description: 'Pitanja iz otvorenog poglavlja', icon: '📖' },
 ]
 
@@ -32,7 +32,6 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
   const recipes = RECIPES.filter((item) => world.recipes.includes(item.id))
   const defaultRecipe: GameRecipe = recipes.some((recipe) => recipe.id === initialRecipe) ? initialRecipe as GameRecipe : chapterSlug && world.recipes.includes('chapter_boost') ? 'chapter_boost' : 'quick_review'
   const [recipe, setRecipe] = useState<GameRecipe>(defaultRecipe)
-  const [topicId, setTopicId] = useState(world.topics[0]?.id ?? null)
   const [mistakes, setMistakes] = useState<string[]>([])
   const [activeRound, setActiveRound] = useState<string | null>(null)
   const [motorAssist, setMotorAssist] = useState(false)
@@ -43,7 +42,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setMistakes(readMistakes(world.subjectId))
+      setMistakes([...new Set([...readMistakes(world.subjectId), ...(world.subjectId === 'hrv' ? legacyErrorIds() : [])])])
       setActiveRound(user ? readActiveRound(user.id) : null)
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setReducedMotion(true)
     }, 0)
@@ -52,7 +51,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
 
   function unavailable(id: GameRecipe) {
     if (id === 'chapter_boost' && !chapterSlug) return 'Pokreće se iz hrvatske skripte'
-    if (id === 'mistake_review' && world.returnMistakes && mistakes.length === 0) return 'Otključava se nakon prve pogreške'
+    if (id === 'mistake_review' && mistakes.length === 0) return 'Otključava se nakon prve pogreške'
     return ''
   }
   const chosenRecipe = unavailable(recipe) ? 'quick_review' : recipe
@@ -64,8 +63,8 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
       const response = await fetch('/api/game/sessions', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          subjectId: world.subjectId, topicId, recipe: chosenRecipe, chapterSlug: chosenRecipe === 'chapter_boost' ? chapterSlug : null,
-          errorQuestionIds: chosenRecipe !== 'mistake_review' ? [] : world.returnMistakes ? mistakes : legacyErrorIds(),
+          subjectId: world.subjectId, recipe: chosenRecipe, chapterSlug: chosenRecipe === 'chapter_boost' ? chapterSlug : null,
+          errorQuestionIds: chosenRecipe === 'mistake_review' ? mistakes : [],
           accessibility: { motorAssist, reducedMotion, semanticMode },
         }),
       })
@@ -87,14 +86,11 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
   return <main className="gm-shell">
     <section className="gm-launch">
       <nav className="gm-worlds" aria-label="Predmet">
-        {GAME_WORLDS.map((item) => <a key={item.id} href={`/game?world=${item.id}`} aria-current={item.id === world.id ? 'page' : undefined}><strong>{item.title}</strong><span>{item.subjectName}</span></a>)}
+        {GAME_WORLDS.map((item) => <a key={item.id} href={`/game?world=${item.id}`} aria-current={item.id === world.id ? 'page' : undefined}>{item.subjectName}</a>)}
       </nav>
       <h1>{world.title}</h1>
-      <p className="gm-lead">{world.lead}</p>
+      <p className="gm-lead">{WORLD_LEAD}</p>
       {activeRound && <a className="gm-resume" href={`/game/runner/${activeRound}`}>Nastavi prekinutu rundu</a>}
-      {world.topics.length > 0 && <div className="gm-topics" role="radiogroup" aria-label="Tema">
-        {world.topics.map((topic) => <button key={topic.id} type="button" role="radio" aria-checked={topicId === topic.id} className={`gm-recipe ${topicId === topic.id ? 'is-selected' : ''}`} onClick={() => setTopicId(topic.id)} disabled={chosenRecipe === 'mistake_review'}><strong>{topic.title}</strong><small>{topic.description}</small></button>)}
-      </div>}
       <div className="gm-recipes" role="radiogroup" aria-label="Vrsta runde">
         {recipes.map((item) => <button key={item.id} type="button" role="radio" aria-checked={chosenRecipe === item.id} className={`gm-recipe ${chosenRecipe === item.id ? 'is-selected' : ''}`} onClick={() => setRecipe(item.id)} disabled={Boolean(unavailable(item.id))}>
           <span aria-hidden="true">{item.icon}</span><strong>{item.title}</strong><small>{unavailable(item.id) || item.description}</small>

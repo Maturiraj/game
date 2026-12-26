@@ -1,8 +1,8 @@
 import { seededRandom } from './seeded'
 import type { ObstacleKind } from './worlds'
 
-/** Lijeva, srednja i desna staza. */
-export type Lane = 0 | 1 | 2
+/** Redni broj staze slijeva, od 0. Staza ima koliko i ponuđenih odgovora. */
+export type Lane = number
 export type FlightMode = 'cruise' | 'segment' | 'gate'
 
 export type FlightEntity = {
@@ -38,9 +38,10 @@ export type FlightEngineOptions = { seed: number | string; obstacles: ObstacleKi
 
 export class FlightEngine {
   mode: FlightMode = 'cruise'
-  /** Glatki položaj letjelice, od -1 do 1. */
+  /** Glatki položaj letjelice u širinama staze, 0 je sredina ceste. */
   x = 0
   lane: Lane = 1
+  lanes = 4
   /** Odabrana staza ispred vrata. null znači da igrač još nije birao. */
   chosen: Lane | null = null
   entities: FlightEntity[] = []
@@ -63,6 +64,16 @@ export class FlightEngine {
     return { ...wave, speed: wave.speed * 0.6, gap: wave.gap * 1.6, doubles: 0, gate: wave.gate * 0.7 }
   }
 
+  private center(lane: Lane) { return lane - (this.lanes - 1) / 2 }
+
+  /** Mijenja broj staza prema sljedećem pitanju. Letjelica ostaje na najbližoj. */
+  setLanes(count: number) {
+    if (count === this.lanes) return
+    const nearest = Math.round(this.x + (count - 1) / 2)
+    this.lanes = count
+    this.lane = Math.max(0, Math.min(count - 1, nearest))
+  }
+
   cruise() {
     this.mode = 'cruise'
     this.entities = []
@@ -80,10 +91,11 @@ export class FlightEngine {
     for (let row = 0; row < rows; row += 1) {
       const z = 1 + row * gap * speed
       // Slobodna staza uvijek je ista ili susjedna, pa se svaki red može izbjeći jednim pomakom.
-      const reachable = ([0, 1, 2] as Lane[]).filter((lane) => Math.abs(lane - free) === 1)
+      const all = Array.from({ length: this.lanes }, (_, lane) => lane)
+      const reachable = all.filter((lane) => Math.abs(lane - free) === 1)
       const previous = free
       free = reachable[Math.floor(this.random() * reachable.length)]
-      const others = ([0, 1, 2] as Lane[]).filter((lane) => lane !== free)
+      const others = all.filter((lane) => lane !== free)
       // Prepreka stoji na dosadašnjoj stazi, pa red traži pomak.
       const blocked = this.random() < doubles ? others : [previous]
       const kind = this.options.obstacles[Math.floor(this.random() * this.options.obstacles.length)]
@@ -100,19 +112,19 @@ export class FlightEngine {
   }
 
   /** Prikaz ishoda na vratima. Točnost odlučuje runda, a ne letna scena. */
-  revealGate(correctLane: Lane | null) {
+  revealGate(correctLane: Lane) {
     if (this.gate) this.gate.correctLane = correctLane
   }
 
   select(lane: Lane) {
     // Prolaskom kroz vrata odgovor je konačan, i nakon što vrata nestanu s ekrana.
     if (this.mode === 'cruise' || (this.mode === 'gate' && (!this.gate || this.gate.resolved))) return
-    this.lane = lane
-    if (this.mode === 'gate') this.chosen = lane
+    this.lane = Math.max(0, Math.min(this.lanes - 1, lane))
+    if (this.mode === 'gate') this.chosen = this.lane
   }
 
   move(direction: -1 | 1) {
-    this.select(Math.max(0, Math.min(2, this.lane + direction)) as Lane)
+    this.select(Math.max(0, Math.min(this.lanes - 1, this.lane + direction)))
   }
 
   step(dt: number): FlightEvent[] {
@@ -122,7 +134,7 @@ export class FlightEngine {
     const target = this.mode === 'segment' ? speed : this.mode === 'gate' && !holding ? gateSpeed : CRUISE_SPEED
     this.speed += (target - this.speed) * Math.min(1, dt * 4)
     this.scroll += this.speed * dt
-    this.x += (this.lane - 1 - this.x) * Math.min(1, dt * 11)
+    this.x += (this.center(this.lane) - this.x) * Math.min(1, dt * 11)
     this.invulnerable = Math.max(0, this.invulnerable - dt)
 
     if (this.mode === 'segment') this.stepSegment(dt * speed)
@@ -135,7 +147,7 @@ export class FlightEngine {
       entity.z -= distance
       if (entity.passed || entity.z > 0.02) continue
       entity.passed = true
-      if (Math.abs(entity.lane - 1 - this.x) > HIT_DISTANCE) continue
+      if (Math.abs(this.center(entity.lane) - this.x) > HIT_DISTANCE) continue
       if (entity.kind === 'star') {
         entity.hit = true
         this.events.push({ type: 'star' })
@@ -156,6 +168,8 @@ export class FlightEngine {
   private stepGate(distance: number, holding: boolean) {
     const gate = this.gate!
     if (gate.resolved) {
+      // Vrata miruju dok poslužitelj ne potvrdi odgovor.
+      if (gate.correctLane === null) return
       gate.z -= distance
       if (gate.z < -0.25) this.gate = null
       return

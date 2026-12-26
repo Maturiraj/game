@@ -1,4 +1,4 @@
-import type { GameManifest, GameSubjectId } from './types'
+import type { AnswerVerdict, GameManifest, GameSubjectId } from './types'
 
 /** Podaci o rundi na uređaju. Pohrana može biti isključena, pa nijedan poziv ne smije srušiti igru. */
 const ROUND_PREFIX = 'maturiraj:game:'
@@ -10,7 +10,7 @@ export const sessionKey = (sessionId: string) => `${ROUND_PREFIX}${sessionId}`
 export const checkpointKey = (sessionId: string) => `maturiraj:game-checkpoint:${sessionId}`
 export const pendingKey = (sessionId: string) => `maturiraj:game-pending:${sessionId}`
 
-export type StoredAttempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number }
+export type StoredAttempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number; verdict: AnswerVerdict }
 export type StoredRound = { manifest: GameManifest; token: string; result?: unknown }
 
 function read<T>(key: string, fallback: T): T {

@@ -28,89 +28,80 @@ export type GameWorld = {
   subjectId: GameSubjectId
   subjectName: string
   title: string
-  lead: string
-  /** Naslov uvodnog zaslona runde. */
-  roundTitle: string
-  briefing: string
-  classicTitle: string
-  startLabel: string
   recipes: GameRecipe[]
-  topics: Array<{ id: string; title: string; description: string }>
-  returnMistakes: boolean
   /** Čitljivi nazivi koncepata na zaslonu rezultata. */
   conceptLabels: Record<string, string>
-  /** Bez teme svijet koristi raniji prikaz grada. */
-  flight: FlightTheme | null
+  flight: FlightTheme
   nextActivity: { type: string; label: string; href: string }
 }
 
+export const WORLD_LEAD = 'Pitanja s prošlih matura. Izbjegavaj prepreke, pročitaj pitanje u miru i proleti kroz vrata s točnim odgovorom.'
+export const WORLD_BRIEFING = 'Tri vala, svaki brži od prethodnog. Pred svakim pitanjem let se smiri i čeka dok ne pročitaš. Netočno pitanje vratit će se u istoj rundi.'
+
+type Rgb = [number, number, number]
+
+const mix = (color: Rgb, dark: Rgb, share: number) => `rgb(${color.map((value, index) => Math.round(value * share + dark[index] * (1 - share))).join(',')})`
+
+/** Sumrak, noć i zora u boji predmeta. Zora uvijek vuče na zlatnu boju Maturiraja. */
+function wavesFor(color: Rgb): FlightTheme['waves'] {
+  const night: Rgb = [7, 9, 20], gold: Rgb = [245, 200, 66]
+  const dawn = color.map((value, index) => Math.round((value + gold[index]) / 2)) as Rgb
+  const palette = (name: string, tone: Rgb, strength: number): WavePalette => ({
+    name,
+    sky: [mix(tone, night, 0.05 * strength), mix(tone, night, 0.26 * strength), mix(tone, night, Math.min(1, 0.92 * strength))],
+    glow: tone.join(','),
+    ridges: [mix(tone, night, 0.24 * strength), mix(tone, night, 0.13 * strength)],
+    ground: [mix(tone, night, 0.22 * strength), mix(tone, night, 0.03)],
+    stripe: tone.map((value) => Math.min(255, value + 60)).join(','),
+  })
+  return [palette('Sumrak', color, 1), palette('Noć', color, 0.5), palette('Zora', dawn, 1)]
+}
+
+const flightFor = (color: Rgb): FlightTheme => ({
+  craft: { kind: 'fighter', body: '#d9dee8', wing: '#8f9bb0', accent: '#ff6b2b' },
+  obstacles: ['balloon', 'flak'],
+  scenery: [['tree', 'house', 'tree'], ['tree', 'hangar', 'tower'], ['house', 'tower', 'tree']],
+  waves: wavesFor(color),
+  stars: [true, true, false],
+})
+
+const world = (subjectId: GameSubjectId, subjectName: string, title: string, id: string, color: Rgb): GameWorld => ({
+  id, subjectId, subjectName, title,
+  recipes: ['quick_review', 'mistake_review'],
+  conceptLabels: {},
+  flight: flightFor(color),
+  nextActivity: { type: 'game', label: 'Ponovi pogreške', href: `/game?world=${id}&recipe=mistake_review` },
+})
+
+/** Samo predmeti s dovoljno ispitnih pitanja. Test to provjerava. */
 export const GAME_WORLDS: GameWorld[] = [
+  world('pov', 'Povijest', 'Zračna fronta', 'zracna-fronta', [255, 120, 50]),
   {
-    id: 'zracna-fronta',
-    subjectId: 'pov',
-    subjectName: 'Povijest',
-    title: 'Zračna fronta',
-    lead: 'Izbjegavaj prepreke, pročitaj pitanje u miru i proleti kroz vrata s točnim odgovorom.',
-    roundTitle: 'Zračna fronta',
-    briefing: 'Tri vala, svaki brži od prethodnog. Pred svakim pitanjem let se smiri i čeka dok ne pročitaš. Netočno pitanje vratit će se u istoj rundi.',
-    classicTitle: 'Zračna fronta: kviz',
-    startLabel: 'Polijeći',
-    recipes: ['quick_review', 'mistake_review'],
-    topics: [
-      { id: 'drugi_svjetski_rat', title: 'Drugi svjetski rat', description: '1939. – 1945.' },
-      { id: 'hladni_rat', title: 'Hladni rat', description: '1945. – 1991.' },
-    ],
-    returnMistakes: true,
-    conceptLabels: {
-      'pov.rat_europa': 'Ratovanje u Europi',
-      'pov.rat_pacifik': 'Rat na Pacifiku',
-      'pov.rat_okupacija': 'Okupacija, NDH i Italija',
-      'pov.rat_diplomacija': 'Vođe i konferencije',
-      'pov.hladni_berlin': 'Podijeljeni Berlin i Europa',
-      'pov.hladni_blokovi': 'Blokovi i savezi',
-      'pov.hladni_krize': 'Krize i ratovi',
-      'pov.hladni_istok': 'Istočni blok i raspad SSSR-a',
-      'pov.hladni_popustanje': 'Popuštanje i svemirska utrka',
-    },
-    flight: {
-      craft: { kind: 'fighter', body: '#d9dee8', wing: '#8f9bb0', accent: '#ff6b2b' },
-      obstacles: ['balloon', 'flak'],
-      scenery: [['tree', 'house', 'tree'], ['tree', 'hangar', 'tower'], ['house', 'tower', 'tree']],
-      waves: [
-        { name: 'Sumrak', sky: ['#0b1026', '#3a2350', '#ff6b2b'], glow: '255,140,60', ridges: ['#3b2340', '#22162d'], ground: ['#3a2130', '#0d0a14'], stripe: '255,190,120' },
-        { name: 'Noć', sky: ['#04060f', '#0c1733', '#2b4170'], glow: '150,180,240', ridges: ['#16223f', '#0d152a'], ground: ['#14203a', '#05070f'], stripe: '150,185,255' },
-        { name: 'Zora', sky: ['#17204a', '#8a4460', '#f5c842'], glow: '255,214,110', ridges: ['#5a3350', '#331f3a'], ground: ['#54303c', '#120c16'], stripe: '255,220,150' },
-      ],
-      stars: [true, true, false],
-    },
-    nextActivity: { type: 'game', label: 'Ponovi pogreške', href: '/game?world=zracna-fronta&recipe=mistake_review' },
-  },
-  {
-    id: 'matura-city',
-    subjectId: 'hrv',
-    subjectName: 'Hrvatski',
-    title: 'Matura City',
-    lead: 'Kratke runde iz provjerenih Discere pitanja. Rezultat ovisi samo o znanju, ne o brzini ili motorici.',
-    roundTitle: 'Hrvatski Runner',
-    briefing: 'Odgovor se zaključava prije animacije i akcija ne mijenja obrazovni rezultat.',
-    classicTitle: 'Hrvatski kviz',
-    startLabel: 'Kreni',
+    ...world('hrv', 'Hrvatski', 'Matura City', 'matura-city', [255, 140, 70]),
     recipes: ['quick_review', 'mistake_review', 'chapter_boost'],
-    topics: [],
-    returnMistakes: false,
-    conceptLabels: {},
-    flight: null,
     nextActivity: { type: 'discere', label: 'Nastavi klasično vježbanje', href: '/discere/hrvatski/simulator' },
   },
+  world('geo', 'Geografija', 'Oceanska ruta', 'oceanska-ruta', [60, 180, 200]),
+  world('bio', 'Biologija', 'Misija krvotok', 'misija-krvotok', [225, 70, 90]),
+  world('kem', 'Kemija', 'Reaktor', 'reaktor', [90, 210, 130]),
+  world('fiz', 'Fizika', 'Ubrzanje', 'ubrzanje', [90, 140, 255]),
+  world('soc', 'Sociologija', 'Društveni let', 'drustveni-let', [255, 110, 90]),
+  world('psi', 'Psihologija', 'Tok misli', 'tok-misli', [175, 120, 255]),
+  world('pig', 'Politika i gospodarstvo', 'Kampanja', 'kampanja', [80, 150, 240]),
+  world('fil', 'Filozofija', 'Iznad oblaka', 'iznad-oblaka', [215, 140, 240]),
+  world('inf', 'Informatika', 'Protok podataka', 'protok-podataka', [120, 130, 250]),
+  world('eti', 'Etika', 'Kompas', 'kompas', [110, 225, 180]),
+  world('vje', 'Vjeronauk', 'Put', 'put', [250, 205, 100]),
+  world('gla', 'Glazbena umjetnost', 'Ritam', 'ritam', [192, 132, 252]),
 ]
 
 export function getWorldForSubject(subjectId: unknown) {
-  return GAME_WORLDS.find((world) => world.subjectId === subjectId) ?? null
+  return GAME_WORLDS.find((item) => item.subjectId === subjectId) ?? null
 }
 
 /** Poveznice iz hrvatske skripte i simulatora nemaju svijet, ali imaju vrstu runde. */
 export function resolveWorld(params: { world?: string; recipe?: string; chapter?: string }) {
-  const named = GAME_WORLDS.find((world) => world.id === params.world)
+  const named = GAME_WORLDS.find((item) => item.id === params.world)
   if (named) return named
   if (params.recipe || params.chapter) return getWorldForSubject('hrv')!
   return GAME_WORLDS[0]

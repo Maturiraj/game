@@ -5,17 +5,17 @@ import { hashSeed, shuffledCopy } from './seeded'
 import {
   GAME_RUNTIME_VERSION,
   HRV_CONTENT_VERSION,
-  POV_CONTENT_VERSION,
+  EXAM_BANK_VERSION,
   type GameAccessibility,
   type GameManifest,
   type GameQuestion,
+  type PublicGameQuestion,
   type GameRecipe,
   type GameSubjectId,
 } from './types'
 
 export type CreateGameSessionInput = {
   subjectId?: GameSubjectId
-  topicId?: string | null
   recipe: GameRecipe
   chapterSlug?: string | null
   conceptIds?: string[]
@@ -39,7 +39,10 @@ function deduplicate<T extends { prompt: string }>(questions: T[]) {
   })
 }
 
-const CONTENT_VERSIONS: Record<GameSubjectId, string> = { hrv: HRV_CONTENT_VERSION, pov: POV_CONTENT_VERSION }
+/** Izričit popis polja, da novo tajno polje nikad ne prođe samo od sebe. */
+export function toPublicQuestion({ id, subjectId, conceptIds, chapterSlug, mode, prompt, answers, source }: GameQuestion): PublicGameQuestion {
+  return { id, subjectId, conceptIds, chapterSlug, mode, prompt, answers, source }
+}
 
 export function buildCroatianGameManifest(input: CreateGameSessionInput): GameManifest {
   return buildGameManifest({ ...input, subjectId: 'hrv' })
@@ -49,7 +52,7 @@ export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
   const subjectId = input.subjectId ?? 'hrv'
   const seed = input.seed ?? hashSeed(`${Date.now()}:${randomUUID()}`)
   const questionCount = Math.max(8, Math.min(12, Math.trunc(Number(input.questionCount ?? 10)) || 10))
-  const approved = getLaunchQuestions(subjectId, input.topicId)
+  const approved = getLaunchQuestions(subjectId)
   const concepts = (input.conceptIds ?? []).filter(Boolean)
   const errorIds = new Set(input.errorQuestionIds ?? [])
   let restrictFallback = input.recipe === 'chapter_boost'
@@ -65,7 +68,7 @@ export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
       !errorIds.has(question.id) && question.conceptIds.some((concept) => mistakeConcepts.has(concept))
     )
     preferred = [...shuffledCopy(mistakes, `${seed}:mistakes`), ...shuffledCopy(related, `${seed}:related`)]
-    // Povijest ima manju banku, pa se runda pogrešaka dopunjava ostalim pitanjima teme.
+    // Ispitna banka nema koncepte, pa se runda pogrešaka dopunjava ostalim pitanjima predmeta.
     restrictFallback = subjectId === 'hrv' && mistakes.length > 0
   } else {
     preferred = shuffledCopy(preferred, `${seed}:preferred`)
@@ -76,8 +79,6 @@ export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
       `${seed}:fallback`
     )
   const questions = deduplicate([...preferred, ...fallback]).slice(0, questionCount)
-  // Teža pitanja dolaze u kasnijim valovima. Hrvatska pitanja nemaju težinu i zadržavaju poredak.
-  questions.sort((a, b) => (a.difficulty ?? 0) - (b.difficulty ?? 0))
   if (questions.length < 8) throw new Error('Nema dovoljno odobrenih pitanja za ovu rundu.')
 
   const sessionPromptKeys = new Set(questions.map((question) => promptFingerprint(question.prompt)))
@@ -94,7 +95,7 @@ export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
     if (!alternative) return null
     usedInPostCheck.add(alternative.id)
     const answers = shuffledCopy(alternative.answers, `${seed}:post-answers:${index}`)
-    return { ...alternative, answers, mode: 'post_check' as const }
+    return toPublicQuestion({ ...alternative, answers, mode: 'post_check' })
   }).filter((question): question is NonNullable<typeof question> => Boolean(question)).slice(0, 3)
 
   const createdAt = new Date()
@@ -102,17 +103,16 @@ export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
   return {
     id: randomUUID(),
     subjectId,
-    topicId: input.topicId ?? null,
     recipe: input.recipe,
     seed,
-    contentVersion: CONTENT_VERSIONS[subjectId],
+    contentVersion: subjectId === 'hrv' ? HRV_CONTENT_VERSION : EXAM_BANK_VERSION,
     runtimeVersion: GAME_RUNTIME_VERSION,
     createdAt: createdAt.toISOString(),
     expiresAt: expiresAt.toISOString(),
     chapterSlug: input.chapterSlug ?? null,
     accessibility: input.accessibility ?? {},
     experimentVariant: 'runner',
-    questions: questions.map((question, index) => ({
+    questions: questions.map((question, index) => toPublicQuestion({
       ...question,
       answers: shuffledCopy(question.answers, `${seed}:answers:${index}`),
     })),

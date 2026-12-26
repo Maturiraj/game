@@ -2,8 +2,9 @@ export type GameRecipe = 'quick_review' | 'mistake_review' | 'chapter_boost'
 export type GameQuestionMode = 'runner' | 'classic_quiz' | 'post_check'
 export type ReviewStatus = 'candidate' | 'approved' | 'rejected' | 'flagged'
 
-export type GameSubjectId = 'hrv' | 'pov'
-export type GameDifficulty = 1 | 2 | 3
+/** Predmeti koje igra poznaje. Dostupan je samo onaj koji ima svijet i pitanja. */
+export const GAME_SUBJECTS = ['hrv', 'pov', 'geo', 'bio', 'kem', 'fiz', 'soc', 'psi', 'pig', 'fil', 'inf', 'eti', 'vje', 'gla'] as const
+export type GameSubjectId = (typeof GAME_SUBJECTS)[number]
 
 export type GameQuestion = {
   id: string
@@ -19,23 +20,21 @@ export type GameQuestion = {
   correctAnswerId: string
   explanation: string
   source: {
-    kind: 'official_exam' | 'maturiraj_script' | 'verified_reference'
+    kind: 'official_exam' | 'maturiraj_script'
     year?: number
     examLabel?: string
     scriptSlug?: string
-    /** Izvor na kojem su provjereni činjenica, točan odgovor i objašnjenje. */
-    reference?: { title: string; url: string }
   }
   reviewStatus: ReviewStatus
   runnerEligibility: { eligible: boolean; reason: string }
-  /** Određuje val u kojem se pitanje pojavljuje. */
-  difficulty?: GameDifficulty
-  /** Tema stradanja: igra ne slavi pogodak iskrama i zvukom. */
-  sober?: boolean
 }
 
 export type CroatianGameQuestion = GameQuestion & { subjectId: 'hrv' }
-export type HistoryGameQuestion = GameQuestion & { subjectId: 'pov'; difficulty: GameDifficulty }
+
+/** Dio pitanja koji smije u preglednik. Rješenje i objašnjenje stižu tek nakon odgovora. */
+export type PublicGameQuestion = Pick<GameQuestion, 'id' | 'subjectId' | 'conceptIds' | 'chapterSlug' | 'mode' | 'prompt' | 'answers' | 'source'>
+
+export type AnswerVerdict = { correct: boolean; correctAnswerId: string; explanation: string }
 
 export type GameAccessibility = {
   motorAssist?: boolean
@@ -46,7 +45,6 @@ export type GameAccessibility = {
 export type GameManifest = {
   id: string
   subjectId: GameSubjectId
-  topicId: string | null
   recipe: GameRecipe
   seed: number
   contentVersion: string
@@ -56,10 +54,10 @@ export type GameManifest = {
   chapterSlug: string | null
   accessibility: GameAccessibility
   experimentVariant: 'control' | 'runner'
-  questions: GameQuestion[]
-  postCheck: GameQuestion[]
+  questions: PublicGameQuestion[]
+  postCheck: PublicGameQuestion[]
 }
 
 export const HRV_CONTENT_VERSION = 'hrv-discere-v1'
-export const POV_CONTENT_VERSION = 'pov-zracna-fronta-v1'
+export const EXAM_BANK_VERSION = 'ncvvo-v1'
 export const GAME_RUNTIME_VERSION = 'runner-v1'

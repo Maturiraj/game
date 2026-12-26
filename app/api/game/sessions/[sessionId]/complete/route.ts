@@ -95,7 +95,8 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
     const weakest = [...masteryChanges].sort((a, b) => a.mastery - b.mastery)[0]
     const linked = normalized.find((attempt) => attempt.question.conceptIds.includes(weakest?.conceptId ?? ''))?.question
     return NextResponse.json({
-      verifiedAttempts: normalized.map((attempt) => ({ questionId: attempt.question.id, correct: attempt.correct, mode: attempt.mode, repeat: attempt.repeat })),
+      verifiedAttempts: normalized.map((attempt) => ({ questionId: attempt.question.id, correct: attempt.correct, mode: attempt.mode, repeat: attempt.repeat,
+        correctAnswerId: attempt.question.correctAnswerId, explanation: attempt.question.explanation })),
       masteryChanges,
       nextBestAction: linked?.chapterSlug
         ? { type: 'script', label: 'Ponovi povezano poglavlje', href: `/skripte/hrv/${linked.chapterSlug}` }

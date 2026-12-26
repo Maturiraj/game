@@ -167,9 +167,10 @@ export class FlightRenderer {
     this.spread = laneSpread
     this.horizon = height * 0.36
     // Između letjelice i trake ostaje mjesto za gumb „Pročitano”.
-    this.planeY = Math.max(this.horizon + 60, height - bottom - Math.min(128, height * 0.16))
+    this.targetPlaneY = Math.max(this.horizon + 60, height - bottom - Math.min(128, height * 0.16))
     if (width === this.width && height === this.height) return
     this.width = width; this.height = height
+    this.planeY = this.targetPlaneY
     this.ratio = Math.min(this.maxRatio, window.devicePixelRatio || 1)
     this.canvas.width = Math.round(width * this.ratio)
     this.canvas.height = Math.round(height * this.ratio)
@@ -181,7 +182,7 @@ export class FlightRenderer {
 
   celebrate(lane: number) {
     this.flash = 1; this.flashColor = GOOD
-    this.burst(this.width / 2 + (lane - 1) * this.spread, this.planeY, [GOOD, GOLD, '#ffffff'], 26)
+    this.burst(this.width / 2 + this.offset(lane) * this.spread, this.planeY, [GOOD, GOLD, '#ffffff'], 26)
   }
 
   fail() { this.flash = 1; this.flashColor = BAD; this.shake = 1 }
@@ -191,6 +192,10 @@ export class FlightRenderer {
   hit() { this.fail(); this.burst(this.width / 2 + this.craftX * this.spread, this.planeY, [ORANGE, '#55505e'], 16) }
 
   private craftX = 0
+  private lanes = 4
+  private targetPlaneY = 0
+
+  private offset(lane: number) { return lane - (this.lanes - 1) / 2 }
 
   private burst(x: number, y: number, colors: string[], count: number) {
     for (let i = 0; i < count && this.particles.length < MAX_PARTICLES; i += 1) {
@@ -259,6 +264,8 @@ export class FlightRenderer {
     this.adapt(dt)
     this.time += dt
     this.craftX = engine.x
+    this.lanes = engine.lanes
+    this.planeY += (this.targetPlaneY - this.planeY) * Math.min(1, dt * 7)
     this.flash = Math.max(0, this.flash - dt * 1.8)
     this.shake = Math.max(0, this.shake - dt * 3)
     const wave = clamp(engine.wave - 1, 0, 2)
@@ -308,7 +315,8 @@ export class FlightRenderer {
     c.globalAlpha = 0.3
     c.strokeStyle = `rgb(${wave.stripe})`; c.lineWidth = 1.5
     c.beginPath()
-    for (const side of [-1.5, -0.5, 0.5, 1.5]) {
+    for (let edge = 0; edge <= this.lanes; edge += 1) {
+      const side = edge - this.lanes / 2
       const from = this.project(1, side), to = this.project(-0.3, side)
       c.moveTo(from.x, from.y); c.lineTo(to.x, to.y)
     }
@@ -324,7 +332,7 @@ export class FlightRenderer {
     this.props.sort((a, b) => b.z - a.z)
     for (const prop of this.props) {
       if (prop.z > 1) continue
-      const point = this.project(prop.z, prop.side)
+      const point = this.project(prop.z, prop.side + Math.sign(prop.side) * (this.lanes / 2 - 1.5))
       if (point.x < -120 || point.x > this.width + 120) continue
       const size = 150 * point.s * prop.scale
       c.globalAlpha = clamp(point.t * 5, 0, 1)
@@ -335,7 +343,7 @@ export class FlightRenderer {
 
   private drawEntity(entity: FlightEntity) {
     if (entity.z > 1 || (entity.hit && entity.kind === 'star')) return
-    const c = this.context, point = this.project(entity.z, entity.lane - 1)
+    const c = this.context, point = this.project(entity.z, this.offset(entity.lane))
     const base = Math.min(this.spread, 190)
     const pulse = 1 + Math.sin(this.time * 6 + entity.lane) * 0.05
     const size = base * point.s * (entity.kind === 'star' ? 0.62 * pulse : entity.kind === 'flak' ? 1.05 * pulse : 1.12)
@@ -346,8 +354,8 @@ export class FlightRenderer {
 
   private drawGate(gate: FlightGate, chosen: number | null) {
     const c = this.context
-    for (let lane = 0; lane < 3; lane += 1) {
-      const point = this.project(gate.z, lane - 1)
+    for (let lane = 0; lane < this.lanes; lane += 1) {
+      const point = this.project(gate.z, this.offset(lane))
       const width = this.spread * 0.92 * point.s, height = Math.min(this.spread, 170) * 0.86 * point.s
       const x = point.x - width / 2, y = point.y - height * 0.72
       const isCorrect = gate.resolved && gate.correctLane === lane
@@ -359,7 +367,7 @@ export class FlightRenderer {
       c.beginPath(); c.roundRect(x, y, width, height, 14 * point.s + 2); c.fill()
       c.strokeStyle = color; c.lineWidth = Math.max(1.5, (active || isCorrect || isWrong ? 6 : 3) * point.s); c.stroke()
       const mark = isCorrect ? '✓' : isWrong ? '✕' : String(lane + 1)
-      const showLabel = width > 84 && this.labels[lane]
+      const showLabel = width > 110 && this.labels[lane]
       c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle'
       c.font = `800 ${Math.max(15, 34 * point.s)}px system-ui, sans-serif`
       c.fillText(mark, point.x, y + height * (showLabel ? 0.27 : 0.5))
@@ -398,7 +406,7 @@ export class FlightRenderer {
   private drawCraft(engine: FlightEngine) {
     const c = this.context
     const x = this.width / 2 + engine.x * this.spread, y = this.planeY + Math.sin(this.time * 2.2) * 4
-    const size = Math.min(clamp(this.spread * 1.02, 96, 168), this.height * 0.24), bank = clamp((engine.lane - 1 - engine.x) * 0.55, -0.5, 0.5)
+    const size = Math.min(clamp(this.spread * 1.02, 88, 168), this.height * 0.24), bank = clamp((this.offset(engine.lane) - engine.x) * 0.55, -0.5, 0.5)
     c.fillStyle = 'rgba(0,0,0,.34)'
     c.beginPath(); c.ellipse(x, this.planeY + size * 0.42, size * 0.36, size * 0.06, 0, 0, Math.PI * 2); c.fill()
     if (engine.invulnerable > 0 && Math.sin(this.time * 40) > 0.2) c.globalAlpha = 0.35

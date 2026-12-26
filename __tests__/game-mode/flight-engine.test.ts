@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FlightEngine, GATE_HOLD, type FlightEvent, type Lane } from '@/lib/game-mode/flight-engine'
+import { FlightEngine, GATE_HOLD, type FlightEvent } from '@/lib/game-mode/flight-engine'
 
 const DT = 1 / 60
 const create = (seed = 1, motorAssist = false) => new FlightEngine({ seed, obstacles: ['balloon', 'flak'], motorAssist })
@@ -50,6 +50,9 @@ describe('let kroz vrata', () => {
     run(engine, 2.9)
     engine.select(0)
     expect(engine.gate?.chosenLane).toBe(1)
+    run(engine, 5)
+    expect(engine.gate).not.toBeNull()
+    engine.revealGate(1)
     run(engine, 2)
     expect(engine.gate).toBeNull()
     engine.select(2)
@@ -58,9 +61,10 @@ describe('let kroz vrata', () => {
 })
 
 describe('dionica s preprekama', () => {
-  it.each([1, 2, 3])('val %i uvijek se može proći bez udara', (wave) => {
+  it.each([[1, 3], [2, 3], [3, 3], [1, 4], [2, 4], [3, 4]])('val %i s %i staze uvijek se može proći bez udara', (wave, lanes) => {
     for (let seed = 1; seed <= 60; seed += 1) {
       const engine = create(seed)
+      engine.setLanes(lanes)
       engine.startSegment(wave)
       const events = run(engine, 15, followStars)
       expect(events.filter((event) => event.type === 'hit')).toHaveLength(0)
@@ -96,6 +100,8 @@ describe('dionica s preprekama', () => {
     const engine = create()
     engine.startSegment(1)
     engine.move(-1); engine.move(-1); engine.move(-1)
-    expect(engine.lane).toBe<Lane>(0)
+    expect(engine.lane).toBe(0)
+    for (let i = 0; i < 9; i += 1) engine.move(1)
+    expect(engine.lane).toBe(3)
   })
 })

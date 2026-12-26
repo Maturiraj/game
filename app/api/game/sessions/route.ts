@@ -23,13 +23,8 @@ export async function POST(request: Request) {
     if (!world || !RECIPES.has(body?.recipe) || !world.recipes.includes(body.recipe)) {
       return NextResponse.json({ error: 'Neispravan predmet ili recept.' }, { status: 400 })
     }
-    // Pogreške se skupljaju iz svih tema, pa ih runda ne smije ograničiti na jednu.
-    const topicId = body.recipe === 'mistake_review'
-      ? null
-      : world.topics.find((topic) => topic.id === body.topicId)?.id ?? world.topics[0]?.id ?? null
     const manifest = buildGameManifest({
       subjectId: world.subjectId,
-      topicId,
       recipe: body.recipe,
       chapterSlug: typeof body.chapterSlug === 'string' ? body.chapterSlug : null,
       conceptIds: Array.isArray(body.conceptIds) ? body.conceptIds.slice(0, 10) : [],

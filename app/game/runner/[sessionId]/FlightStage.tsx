@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { FlightEngine, type FlightEvent, type Lane } from '@/lib/game-mode/flight-engine'
-import type { GameQuestion } from '@/lib/game-mode/types'
+import type { AnswerVerdict, PublicGameQuestion } from '@/lib/game-mode/types'
 import type { FlightTheme } from '@/lib/game-mode/worlds'
 import { FlightRenderer } from './flight-renderer'
 import { GameSound, readSoundPreference } from './game-sound'
@@ -12,8 +12,7 @@ export type FlightPhase = 'flight' | 'reading' | 'gate' | 'action' | 'feedback'
 const MAX_ARMOR = 3
 const STAR_POINTS = 10
 const CLEAN_SEGMENT_POINTS = 50
-const LANE_NAMES = ['Lijevo', 'Sredina', 'Desno']
-const LANES: Lane[] = [0, 1, 2]
+const MAX_ROAD = 760
 
 type Props = {
   theme: FlightTheme
@@ -21,7 +20,7 @@ type Props = {
   motorAssist: boolean
   phase: FlightPhase
   wave: number
-  question: GameQuestion
+  question: PublicGameQuestion
   /** npr. „Pitanje 3/10”. */
   progress: string
   isReturn: boolean
@@ -29,6 +28,8 @@ type Props = {
   /** Kratka uputa na početku leta ili najava novog vala. */
   hint: string
   locked: string | null
+  /** null dok poslužitelj ne potvrdi odgovor. */
+  verdict: AnswerVerdict | null
   exitHref: string
   onSegmentEnd: () => void
   onReady: () => void
@@ -38,7 +39,7 @@ type Props = {
 }
 
 export default function FlightStage(props: Props) {
-  const { theme, seed, motorAssist, phase, wave, question, progress, isReturn, score, hint, locked, exitHref, onReady, children } = props
+  const { theme, seed, motorAssist, phase, wave, question, progress, isReturn, score, hint, locked, verdict, exitHref, onReady, children } = props
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const lanesRef = useRef<HTMLDivElement>(null)
@@ -47,6 +48,7 @@ export default function FlightStage(props: Props) {
   const engineRef = useRef<FlightEngine | null>(null)
   const rendererRef = useRef<FlightRenderer | null>(null)
   const soundRef = useRef<GameSound | null>(null)
+  const measureRef = useRef<() => void>(() => {})
   const eventRef = useRef<(event: FlightEvent) => void>(() => {})
   const [lane, setLane] = useState<Lane | null>(null)
   const [paused, setPaused] = useState(false)
@@ -55,7 +57,8 @@ export default function FlightStage(props: Props) {
   const [notice, setNotice] = useState('')
   const [failed, setFailed] = useState(false)
   const lockedLane = question.answers.findIndex((answer) => answer.id === locked)
-  const correctLane = question.answers.findIndex((answer) => answer.id === question.correctAnswerId) as Lane
+  const correctLane = question.answers.findIndex((answer) => answer.id === verdict?.correctAnswerId)
+  const laneCount = question.answers.length
 
   useEffect(() => {
     eventRef.current = (event) => {
@@ -70,18 +73,21 @@ export default function FlightStage(props: Props) {
         if (event.clean) { props.onFlightPoints(CLEAN_SEGMENT_POINTS); setNotice(`Čist let +${CLEAN_SEGMENT_POINTS}`) }
         props.onSegmentEnd()
       } else {
-        const correct = event.lane === correctLane
-        engineRef.current?.revealGate(correctLane)
-        if (correct) {
-          setArmor((value) => Math.min(MAX_ARMOR, value + 1))
-          if (!question.sober) { renderer?.celebrate(event.lane); sound?.play('good') }
-        } else {
-          if (!question.sober) { renderer?.fail(); sound?.play('bad'); navigator.vibrate?.([60, 40, 60]) }
-        }
         props.onAnswer(question.answers[event.lane].id)
       }
     }
   })
+
+  // Ishod stiže s poslužitelja dok letjelica stoji u vratima.
+  useEffect(() => {
+    const engine = engineRef.current
+    if (!verdict || !engine?.gate?.resolved || engine.gate.correctLane !== null) return
+    engine.revealGate(correctLane)
+    if (verdict.correct) { rendererRef.current?.celebrate(correctLane); soundRef.current?.play('good') }
+    else { rendererRef.current?.fail(); soundRef.current?.play('bad'); navigator.vibrate?.([60, 40, 60]) }
+    const timer = window.setTimeout(() => { if (verdict.correct) setArmor((value) => Math.min(MAX_ARMOR, value + 1)) }, 0)
+    return () => window.clearTimeout(timer)
+  }, [verdict, correctLane])
 
   // Scena živi cijelu rundu. Faze joj samo mijenjaju način rada.
   useEffect(() => {
@@ -100,9 +106,10 @@ export default function FlightStage(props: Props) {
     soundRef.current = sound
     const measure = () => {
       const box = stage.getBoundingClientRect()
-      const first = lanes.children[0].getBoundingClientRect(), second = lanes.children[1].getBoundingClientRect()
-      renderer.resize(box.width, box.height, lanes.offsetHeight + 12, second.left - first.left)
+      const count = engineRef.current?.lanes ?? 4
+      renderer.resize(box.width, box.height, lanes.offsetHeight + 12, Math.min(box.width - 16, MAX_ROAD) / count)
     }
+    measureRef.current = measure
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(stage); observer.observe(lanes)
@@ -121,12 +128,14 @@ export default function FlightStage(props: Props) {
     const engine = engineRef.current
     if (!engine) return
     engine.wave = wave
+    engine.setLanes(laneCount)
+    measureRef.current()
     if (phase === 'flight') engine.startSegment(wave)
     else if (phase === 'gate') { engine.openGate(); soundRef.current?.play('gate') }
     else if (phase === 'reading') engine.cruise()
     const timer = window.setTimeout(() => setLane(phase === 'flight' ? engine.lane : phase === 'gate' || phase === 'reading' ? null : engine.chosen), 0)
     return () => window.clearTimeout(timer)
-  }, [phase, wave, question.id])
+  }, [phase, wave, question.id, laneCount])
 
   useEffect(() => {
     rendererRef.current?.setLabels(question.answers.map((answer) => answer.text))
@@ -185,10 +194,10 @@ export default function FlightStage(props: Props) {
       if (key === 'm') { setSoundOn((value) => !value); return }
       const engine = engineRef.current
       if (!engine || paused || (phase !== 'flight' && phase !== 'gate')) return
-      if (key === 'arrowleft' || key === 'a') steer(Math.max(0, engine.lane - 1) as Lane)
-      else if (key === 'arrowright' || key === 'd') steer(Math.min(2, engine.lane + 1) as Lane)
+      if (key === 'arrowleft' || key === 'a') steer(engine.lane - 1)
+      else if (key === 'arrowright' || key === 'd') steer(engine.lane + 1)
       else if (key === 'arrowup' || key === 'w') steer(engine.lane)
-      else if (key >= '1' && key <= '3') steer((Number(key) - 1) as Lane)
+      else if (/^[1-9]$/.test(key) && Number(key) <= laneCount) steer(Number(key) - 1)
       else return
       event.preventDefault()
     }
@@ -206,15 +215,16 @@ export default function FlightStage(props: Props) {
   }
 
   function pointAt(clientX: number) {
-    const boxes = [...(lanesRef.current?.children ?? [])].map((child) => child.getBoundingClientRect())
-    if (boxes.length !== 3) return
-    steer(clientX < boxes[0].right ? 0 : clientX > boxes[2].left ? 2 : 1)
+    const width = stageRef.current?.clientWidth ?? 0
+    const road = Math.min(width - 16, MAX_ROAD)
+    steer(Math.max(0, Math.min(laneCount - 1, Math.floor((clientX - (width - road) / 2) / road * laneCount))))
   }
 
   if (failed) return <main className="gm-shell"><section className="gm-panel"><p className="gm-error" role="alert">Ovaj preglednik ne može prikazati igru. Pokreni rundu s uključenim „Bez akcijske animacije”.</p><a className="gm-primary" href="/game">Natrag</a></section></main>
 
   const showsAnswers = phase !== 'flight'
   const picking = phase === 'gate'
+  const settled = verdict !== null
   return <main className="gm-stage" ref={stageRef} data-phase={phase}>
     <canvas ref={canvasRef} className="gm-stage-canvas" aria-hidden="true"
       onPointerDown={(event) => pointAt(event.clientX)}
@@ -236,15 +246,13 @@ export default function FlightStage(props: Props) {
       <div className="gm-stage-foot">
         {phase === 'reading' && <button ref={readyRef} type="button" className="gm-primary gm-ready" onClick={onReady} aria-describedby="gm-prompt">Pročitano, idemo</button>}
         {picking && <p className="gm-pick" role="status">{lane === null ? 'Odaberi stazu s točnim odgovorom' : 'Stazu možeš promijeniti do prolaska'}</p>}
-        <div className="gm-lanes" ref={lanesRef} tabIndex={-1} role="group" aria-label={showsAnswers ? 'Odgovori' : 'Upravljanje'}>
-          {LANES.map((index) => {
-            const answer = question.answers[index]
-            const settled = phase === 'action' || phase === 'feedback'
-            const state = settled && index === correctLane ? 'is-correct' : settled && index === lockedLane ? 'is-wrong' : !settled && index === lane ? 'is-active' : ''
-            return <button key={index} type="button" className={`gm-lane ${showsAnswers ? '' : 'is-steer'} ${state}`} disabled={phase !== 'flight' && !picking} aria-pressed={picking ? index === lane : undefined} aria-label={showsAnswers ? undefined : LANE_NAMES[index]} onClick={() => steer(index)}>
-              {showsAnswers ? <><kbd>{index + 1}</kbd><span>{answer.text}</span></> : <span aria-hidden="true">{['◀', '▲', '▶'][index]}</span>}
-            </button>
-          })}
+        <div className={`gm-lanes ${showsAnswers ? `has-${laneCount}` : 'is-steer'}`} ref={lanesRef} tabIndex={-1} role="group" aria-label={showsAnswers ? 'Odgovori' : 'Upravljanje'}>
+          {showsAnswers
+            ? question.answers.map((answer, index) => {
+              const state = settled && index === correctLane ? 'is-correct' : settled && index === lockedLane ? 'is-wrong' : index === (locked ? lockedLane : lane) ? 'is-active' : ''
+              return <button key={answer.id} type="button" className={`gm-lane ${state}`} disabled={!picking} aria-pressed={picking ? index === lane : undefined} onClick={() => steer(index)}><kbd>{index + 1}</kbd><span>{answer.text}</span></button>
+            })
+            : ([-1, 1] as const).map((direction) => <button key={direction} type="button" className="gm-lane" aria-label={direction < 0 ? 'Ulijevo' : 'Udesno'} onClick={() => steer((lane ?? 0) + direction)}><span aria-hidden="true">{direction < 0 ? '◀' : '▶'}</span></button>)}
         </div>
       </div>
       {children}
@@ -255,7 +263,7 @@ export default function FlightStage(props: Props) {
         <button ref={resumeRef} type="button" className="gm-primary" onClick={() => setPaused(false)}>Nastavi</button>
         <button type="button" className="gm-plain" aria-pressed={soundOn} onClick={() => setSoundOn((value) => !value)}>Zvuk: {soundOn ? 'uključen' : 'isključen'}</button>
         <a className="gm-plain" href={exitHref}>Izađi, odgovori ostaju spremljeni</a>
-        <p>Strelice ili A i D za stazu, 1 – 3 za izravan odabir, P za pauzu, M za zvuk.</p>
+        <p>Strelice ili A i D za stazu, brojevi za izravan odabir, P za pauzu, M za zvuk.</p>
       </section>
     </div>}
   </main>
