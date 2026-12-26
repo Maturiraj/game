@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getCroatianQuestion } from '@/lib/game-mode/hrv-registry'
+import { getGameQuestion } from '@/lib/game-mode/registry'
 import { optionalGameAdmin, requireGameUser } from '@/lib/game-mode/server'
 
 const REASONS = new Set(['incorrect', 'outdated', 'ambiguous', 'other'])
@@ -8,7 +8,7 @@ export async function POST(request: Request, context: { params: Promise<{ questi
   const user = await requireGameUser()
   if (!user) return NextResponse.json({ error: 'Potrebna je prijava.' }, { status: 401 })
   const { questionId } = await context.params
-  if (!getCroatianQuestion(questionId)) return NextResponse.json({ error: 'Pitanje ne postoji.' }, { status: 404 })
+  if (!getGameQuestion(questionId)) return NextResponse.json({ error: 'Pitanje ne postoji.' }, { status: 404 })
   const body = await request.json()
   const reason = REASONS.has(body?.reason) ? body.reason : 'other'
   const details = typeof body?.details === 'string' ? body.details.trim().slice(0, 1000) : null

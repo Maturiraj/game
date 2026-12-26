@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isGameModeEnabled } from '@/lib/config/featureFlags'
-import { buildCroatianGameManifest } from '@/lib/game-mode/session'
+import { buildGameManifest } from '@/lib/game-mode/session'
+import { getWorldForSubject } from '@/lib/game-mode/worlds'
 import { signGameManifest } from '@/lib/game-mode/signing'
 import { optionalGameAdmin, requireGameUser } from '@/lib/game-mode/server'
 import type { GameRecipe } from '@/lib/game-mode/types'
@@ -18,10 +19,17 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json()
-    if (body?.subjectId !== 'hrv' || !RECIPES.has(body?.recipe)) {
+    const world = getWorldForSubject(body?.subjectId)
+    if (!world || !RECIPES.has(body?.recipe) || !world.recipes.includes(body.recipe)) {
       return NextResponse.json({ error: 'Neispravan predmet ili recept.' }, { status: 400 })
     }
-    const manifest = buildCroatianGameManifest({
+    // Pogreške se skupljaju iz svih tema, pa ih runda ne smije ograničiti na jednu.
+    const topicId = body.recipe === 'mistake_review'
+      ? null
+      : world.topics.find((topic) => topic.id === body.topicId)?.id ?? world.topics[0]?.id ?? null
+    const manifest = buildGameManifest({
+      subjectId: world.subjectId,
+      topicId,
       recipe: body.recipe,
       chapterSlug: typeof body.chapterSlug === 'string' ? body.chapterSlug : null,
       conceptIds: Array.isArray(body.conceptIds) ? body.conceptIds.slice(0, 10) : [],
@@ -31,21 +39,24 @@ export async function POST(request: Request) {
     })
     const admin = optionalGameAdmin()
     if (admin) {
-      await migrateLegacyCroatianProgress(admin, user.id)
-      const { data: existingAssignment } = await admin.from('ab_assignments').select('variant').eq('experiment_id', 'hrv_runner_pilot').eq('user_id', user.id).maybeSingle()
-      const variant = existingAssignment?.variant === 'control' || existingAssignment?.variant === 'runner'
-        ? existingAssignment.variant
-        : hashSeed(user.id) % 2 === 0 ? 'control' : 'runner'
-      if (!existingAssignment) {
-        const { error: assignmentError } = await admin.from('ab_assignments').upsert({ experiment_id: 'hrv_runner_pilot', user_id: user.id, variant }, { onConflict: 'experiment_id,user_id' })
-        if (assignmentError) throw assignmentError
+      // Pokus s kontrolnom skupinom postoji samo za hrvatski.
+      if (world.subjectId === 'hrv') {
+        await migrateLegacyCroatianProgress(admin, user.id)
+        const { data: existingAssignment } = await admin.from('ab_assignments').select('variant').eq('experiment_id', 'hrv_runner_pilot').eq('user_id', user.id).maybeSingle()
+        const variant = existingAssignment?.variant === 'control' || existingAssignment?.variant === 'runner'
+          ? existingAssignment.variant
+          : hashSeed(user.id) % 2 === 0 ? 'control' : 'runner'
+        if (!existingAssignment) {
+          const { error: assignmentError } = await admin.from('ab_assignments').upsert({ experiment_id: 'hrv_runner_pilot', user_id: user.id, variant }, { onConflict: 'experiment_id,user_id' })
+          if (assignmentError) throw assignmentError
+        }
+        manifest.experimentVariant = variant
+        if (variant === 'control') manifest.accessibility = { ...manifest.accessibility, semanticMode: true, reducedMotion: true }
       }
-      manifest.experimentVariant = variant
-      if (variant === 'control') manifest.accessibility = { ...manifest.accessibility, semanticMode: true, reducedMotion: true }
       const { error } = await admin.from('game_sessions').insert({
         id: manifest.id,
         user_id: user.id,
-        subject_id: 'hrv',
+        subject_id: manifest.subjectId,
         recipe: manifest.recipe,
         seed: manifest.seed,
         manifest,

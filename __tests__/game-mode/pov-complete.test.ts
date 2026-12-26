@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const mocks = vi.hoisted(() => ({ admin: vi.fn(), user: vi.fn() }))
+vi.mock('@/lib/game-mode/server', () => ({ optionalGameAdmin: mocks.admin, requireGameUser: mocks.user }))
+
+import { POST as complete } from '@/app/api/game/sessions/[sessionId]/complete/route'
+import { POST as create } from '@/app/api/game/sessions/route'
+import type { GameManifest } from '@/lib/game-mode/types'
+
+const post = (url: string, body: unknown) => new Request(url, { method: 'POST', body: JSON.stringify(body) })
+
+/** Najmanja zamjena baze: pamti zapise i ne vraća ranije stanje. */
+function fakeAdmin() {
+  const writes: Array<{ table: string; rows: any }> = []
+  const chain = (): any => ({ eq: chain, select: chain, maybeSingle: async () => ({ data: null }), then: (done: any) => done({ error: null }) })
+  return {
+    writes,
+    from: (table: string) => ({
+      select: chain,
+      update: chain,
+      insert: async (rows: any) => { writes.push({ table, rows }); return { error: null } },
+      upsert: async (rows: any) => { writes.push({ table, rows }); return { error: null } },
+    }),
+  }
+}
+
+async function start(body: Record<string, unknown>) {
+  const response = await create(post('http://localhost/api/game/sessions', body))
+  return { status: response.status, payload: await response.json() as { manifest: GameManifest; token: string } }
+}
+
+describe('povijest: API runde', () => {
+  let admin: ReturnType<typeof fakeAdmin>
+  beforeEach(() => {
+    vi.stubEnv('GAME_MODE_ENABLED', 'true')
+    vi.stubEnv('GAME_SESSION_SECRET', 'test')
+    admin = fakeAdmin()
+    mocks.admin.mockReturnValue(admin)
+    mocks.user.mockResolvedValue({ id: 'korisnik' })
+  })
+
+  it('stvara sesiju povijesti bez hrvatskog pokusa', async () => {
+    const { status, payload } = await start({ subjectId: 'pov', recipe: 'quick_review', topicId: 'hladni_rat' })
+    expect(status).toBe(201)
+    expect(payload.manifest.topicId).toBe('hladni_rat')
+    expect(payload.manifest.experimentVariant).toBe('runner')
+    expect(admin.writes.map((write) => write.table)).toEqual(['game_sessions'])
+    expect(admin.writes[0].rows.subject_id).toBe('pov')
+  })
+
+  it('odbija nepoznat predmet i vrstu runde koju svijet nema', async () => {
+    expect((await start({ subjectId: 'mat', recipe: 'quick_review' })).status).toBe(400)
+    expect((await start({ subjectId: 'pov', recipe: 'chapter_boost' })).status).toBe(400)
+  })
+
+  it('ponovljeni odgovor bilježi s težinom 0 i ne mijenja procjenu znanja', async () => {
+    const { payload } = await start({ subjectId: 'pov', recipe: 'quick_review', topicId: 'hladni_rat' })
+    const question = payload.manifest.questions[0]
+    const wrong = question.answers.find((answer) => answer.id !== question.correctAnswerId)!.id
+    const attempts = [wrong, question.correctAnswerId].map((answerId) => ({ questionId: question.id, answerId, mode: 'runner' }))
+    const response = await complete(post('http://localhost', { token: payload.token, attempts }), { params: Promise.resolve({ sessionId: payload.manifest.id }) })
+    const result = await response.json()
+    expect(result.verifiedAttempts.map((attempt: any) => [attempt.correct, attempt.repeat])).toEqual([[false, false], [true, true]])
+    const events = admin.writes.find((write) => write.table === 'learning_attempt_events')!.rows
+    expect(events.map((row: any) => [row.subject_id, row.evidence_weight])).toEqual([['pov', 0.35], ['pov', 0]])
+    expect(result.masteryChanges[0].mastery).toBeLessThan(0.5)
+  })
+})
