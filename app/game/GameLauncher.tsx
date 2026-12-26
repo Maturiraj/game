@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/hooks/useAuth'
-import { readActiveRound, readMistakes, rememberRound } from '@/lib/game-mode/local-round'
-import type { GameRecipe } from '@/lib/game-mode/types'
-import { GAME_WORLDS, WORLD_LEAD } from '@/lib/game-mode/worlds'
+import { readActiveRound, readMistakes, rememberRound, restoreRound } from '@/lib/game-mode/local-round'
+import type { DailyLimit, GameRecipe } from '@/lib/game-mode/types'
+import { GAME_WORLDS, getWorldForSubject, WORLD_LEAD } from '@/lib/game-mode/worlds'
 import { trackEvent } from '@/lib/analytics/tracker'
 
 const RECIPES: Array<{ id: GameRecipe; title: string; description: string; icon: string }> = [
@@ -25,6 +25,11 @@ function legacyErrorIds() {
   }
 }
 
+function untilText(iso: string) {
+  const minutes = Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 60000))
+  return minutes < 60 ? `za ${minutes} min` : `za ${Math.floor(minutes / 60)} h ${minutes % 60} min`
+}
+
 export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { worldId: string; initialRecipe?: string; chapterSlug?: string }) {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
@@ -39,6 +44,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
   const [semanticMode, setSemanticMode] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [limit, setLimit] = useState<DailyLimit | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -69,6 +75,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
         }),
       })
       const payload = await response.json()
+      if (response.status === 403 && payload.code === 'daily_limit') { setLimit(payload); return }
       if (!response.ok) throw new Error(payload.error || 'Runda nije pokrenuta.')
       trackEvent({ name: 'game_session_started', meta: { subject: world.subjectId, recipe: chosenRecipe, variant: payload.manifest.experimentVariant, question_count: payload.manifest.questions.length } })
       if (!rememberRound(user.id, payload)) throw new Error('Preglednik ne dopušta spremanje runde. Isključi privatni način ili oslobodi prostor.')
@@ -80,8 +87,22 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
     }
   }
 
+  function resume(active: NonNullable<DailyLimit['active']>) {
+    if (user && restoreRound(user.id, { manifest: active.manifest, token: active.token }, active.attempts)) router.push(`/game/runner/${active.manifest.id}`)
+    else setError('Preglednik ne dopušta spremanje runde.')
+  }
+
   if (authLoading) return <main className="gm-shell"><p>Učitavanje…</p></main>
   if (!user) return <main className="gm-shell"><section className="gm-panel"><h1>Prijavi se za Game Mode</h1><a className="gm-primary" href={`/prijava?redirect=${encodeURIComponent(`/game?world=${world.id}`)}`}>Prijava</a></section></main>
+
+  if (limit) return <main className="gm-shell"><section className="gm-launch gm-limit">
+    <a className="gm-back" href="/game">‹ Svi predmeti</a>
+    <h1>{limit.active ? 'Današnja runda te čeka' : 'Za danas je gotovo'}</h1>
+    <p className="gm-lead">Besplatan račun ima jednu rundu dnevno. Nova stiže u ponoć, {untilText(limit.nextRoundAt)}.</p>
+    {limit.active && <button type="button" className="gm-primary" onClick={() => resume(limit.active!)}>Nastavi rundu: {getWorldForSubject(limit.active.manifest.subjectId)?.subjectName}</button>}
+    <div className="gm-offer"><h2>Igraj bez ograničenja</h2><p>Standard i Pro imaju neograničen broj rundi u svim predmetima.</p><a className={limit.active ? 'gm-secondary' : 'gm-primary'} href="/pretplata">Pogledaj Standard</a></div>
+    {error && <p className="gm-error" role="alert">{error}</p>}
+  </section></main>
 
   return <main className="gm-shell">
     <section className="gm-launch">

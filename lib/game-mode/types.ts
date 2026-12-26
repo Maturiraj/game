@@ -36,6 +36,8 @@ export type PublicGameQuestion = Pick<GameQuestion, 'id' | 'subjectId' | 'concep
 
 export type AnswerVerdict = { correct: boolean; correctAnswerId: string; explanation: string }
 
+export type GameAttempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number; verdict: AnswerVerdict }
+
 export type GameAccessibility = {
   motorAssist?: boolean
   reducedMotion?: boolean
@@ -56,6 +58,12 @@ export type GameManifest = {
   experimentVariant: 'control' | 'runner'
   questions: PublicGameQuestion[]
   postCheck: PublicGameQuestion[]
+}
+
+export type DailyLimit = {
+  code: 'daily_limit'
+  nextRoundAt: string
+  active: { manifest: GameManifest; token: string; attempts: GameAttempt[] } | null
 }
 
 export const HRV_CONTENT_VERSION = 'hrv-discere-v1'
