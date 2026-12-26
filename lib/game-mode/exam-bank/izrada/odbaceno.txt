@@ -193,3 +193,27 @@ mat 2024-I-A 24 # odgovori nisu doslovno iz izvornika
 mat 2024-I-B 2 # odgovori nisu doslovno iz izvornika
 mat 2017-II-B 6 # odgovori nisu doslovno iz izvornika
 eng 2023-II-A 26 # KEY: razlikuje se od službenoga ključa (B)
+pov 2022-I 19 # OBJ: Tekst pitanja je krnj (ostala je samo riječ „stoljeća?”), pa se ne može znati što se pita.
+vje 2017-I 10 # OBJ: Službeni odgovor je činjenično netočan: Ivan X. je 925. slavensko bogoslužje osuđivao, a odobrio ga je Ivan VIII. (Metodu), koji nije Tomislavov suvremenik. Nema točnoga odgovora.
+vje 2017-II 9 # OBJ: Službeni odgovor nije točan: hinduizam poznaje raj (svarga) i pakao (naraka) kao privremena stanja između rađanja.
+vje 2011-I 5 # OBJ: Tvrdnja u pitanju kriva je za Camusa: on nije zaključio da je bez vjere u Boga nemoguće osmisliti život, nego je vjeru kao izlaz iz apsurda odbacio. Objašnjenje taj dio prešućuje.
+gla 2026-II 11 # OBJ: Pitanje se odnosi na slušni ili notni primjer kojega nema, pa se ne može riješiti.
+gla 2022-II 17 # OBJ: Pitanje se odnosi na slušni ili notni primjer kojega nema, pa se ne može riješiti.
+gla 2017-II 27 # OBJ: Pitanje se odnosi na slušni ili notni primjer kojega nema, pa se ne može riješiti.
+gla 2013-I 27 # OBJ: Pitanje se odnosi na slušni ili notni primjer kojega nema, pa se ne može riješiti.
+gla 2013-I 36 # OBJ: Pitanje se odnosi na slušni ili notni primjer kojega nema, pa se ne može riješiti.
+kem 2022-II 9 # OBJ: Dva točna odgovora: otopina NH₄Cl koncentracije 1,0 mol L⁻¹ ima pH oko 4,6, dakle iznad područja promjene metiloranža (3,1 do 4,4), pa je i ona žuta. Objašnjenje NH₄Cl ne spominje.
+inf 2021-II 1 # OBJ: Dva točna odgovora: uz Linux je i ponuđeni FreeDOS softver otvorenoga kôda (licencija GNU GPL).
+geo 2011-I 2 # OBJ: Službeni odgovor (paleozoik) nije pouzdano potvrdiv: ugljena ima mnogo iz karbona, ali su goleme naslage biogenih vapnenaca i matične stijene nafte mezozojske, pa se odgovor ne može valjano obrazložiti.
+pig 2018-II 25 # OBJ: Službeni odgovor nije točan u hrvatskom pravu: povlaštene dionice daju prednost pri dividendi, često i bez prava glasa, a dionice istoga nominalnog iznosa ne smiju davati različito pravo glasa. Nijedan ponuđeni odgovor nije ispravan.
+pov 2017-II 3 # OBJ: Sporan ključ: harpuni i udice poznati su već u mlađem paleolitiku, a ne tek u mezolitiku.
+pov 2014-I 9 # OBJ: Sporan ključ: drugi trijumvirat ozakonila je narodna skupština (lex Titia), a ne senat.
+geo 2017-II 5 # OBJ: Sporan ključ: Penini su izdignuti u hercinskoj, a ne u kaledonskoj orogenezi.
+fil 2017-II 3 # OBJ: Sporan ključ: dvostruka istina pripisuje se latinskim averoistima, a ne Albertu Velikom.
+pig 2020-II 24 # OBJ: Zastarjelo: središnja banka u EU-u ne smije kreditirati državu.
+pig 2019-I 24 # stariji dvojnik izbačenoga pitanja
+gla 2022-I 11 # stariji dvojnik izbačenoga pitanja
+gla 2013-I 35 # stariji dvojnik izbačenoga pitanja
+gla 2017-II 22 # stariji dvojnik izbačenoga pitanja
+gla 2017-II 32 # traži slušni primjer: Kakav je tempo?
+gla 2013-I 31 # traži slušni primjer: Kakav je tempo?

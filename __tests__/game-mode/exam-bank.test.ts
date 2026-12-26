@@ -28,6 +28,15 @@ describe.each(SUBJECTS)('ispitna pitanja: %s', (subjectId) => {
     }
   })
 
+  // Matematika, engleski i hrvatski dijele objašnjenja sa simulatorom, pa im duljina nije ujednačena.
+  it.skipIf(['mat', 'eng', 'hrv'].includes(subjectId))('objašnjava svaki odgovor kratko i svojim riječima', () => {
+    for (const question of questions) {
+      expect(question.explanation.length, question.id).toBeGreaterThanOrEqual(55)
+      expect(question.explanation.length, question.id).toBeLessThanOrEqual(260)
+      expect(question.explanation, question.id).not.toMatch(/\?\?|—/)
+    }
+  })
+
   it('daje rundu s provjerom i bez ponavljanja', () => {
     for (let seed = 1; seed <= 20; seed += 1) {
       const manifest = buildGameManifest({ subjectId, recipe: 'quick_review', seed })
