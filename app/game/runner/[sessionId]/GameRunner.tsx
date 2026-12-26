@@ -102,7 +102,7 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
   const position = isReturn ? firstAnswers : firstAnswers + 1
   const wave = waveFor(firstAnswers, questionIds.length)
   const isNewWave = !isReturn && firstAnswers > 0 && wave !== waveFor(firstAnswers - 1, questionIds.length)
-  const hint = answered.length === 0 ? 'Izbjegni prepreke i skupljaj zvijezde' : isNewWave && flight ? `Val ${wave}: ${flight.waves[wave - 1].name}. Let je brži.` : ''
+  const hint = answered.length === 0 ? world.hint : isNewWave && flight ? `Val ${wave}: ${flight.waves[wave - 1].name}. Let je brži.` : ''
   const score = flightPoints + answerPoints(answered).reduce((sum, points) => sum + points, 0)
 
   const checkpoint = useCallback((nextAttempts: Attempt[], nextPhase: string) => {
