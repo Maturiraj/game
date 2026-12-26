@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { FlightEngine, type FlightEvent, type Lane } from '@/lib/game-mode/flight-engine'
 import type { GameQuestion } from '@/lib/game-mode/types'
 import type { FlightTheme } from '@/lib/game-mode/worlds'
@@ -28,6 +28,8 @@ type Props = {
   score: number
   /** Kratka uputa na početku leta ili najava novog vala. */
   hint: string
+  locked: string | null
+  exitHref: string
   onSegmentEnd: () => void
   onReady: () => void
   onAnswer: (answerId: string) => void
@@ -36,7 +38,7 @@ type Props = {
 }
 
 export default function FlightStage(props: Props) {
-  const { theme, seed, motorAssist, phase, wave, question, progress, isReturn, score, hint, onReady, children } = props
+  const { theme, seed, motorAssist, phase, wave, question, progress, isReturn, score, hint, locked, exitHref, onReady, children } = props
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const lanesRef = useRef<HTMLDivElement>(null)
@@ -52,6 +54,7 @@ export default function FlightStage(props: Props) {
   const [armor, setArmor] = useState(MAX_ARMOR)
   const [notice, setNotice] = useState('')
   const [failed, setFailed] = useState(false)
+  const lockedLane = question.answers.findIndex((answer) => answer.id === locked)
   const correctLane = question.answers.findIndex((answer) => answer.id === question.correctAnswerId) as Lane
 
   useEffect(() => {
@@ -163,6 +166,8 @@ export default function FlightStage(props: Props) {
   useEffect(() => {
     if (paused) resumeRef.current?.focus()
     else if (phase === 'reading') readyRef.current?.focus({ preventScroll: true })
+    else if (phase === 'gate') lanesRef.current?.focus({ preventScroll: true })
+    else if (phase === 'feedback') stageRef.current?.querySelector<HTMLElement>('.gm-feedback .gm-primary')?.focus({ preventScroll: true })
   }, [paused, phase, question.id])
 
   function steer(next: Lane) {
@@ -190,6 +195,15 @@ export default function FlightStage(props: Props) {
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
   })
+
+  function keepFocus(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.key !== 'Tab') return
+    const items = event.currentTarget.querySelectorAll<HTMLElement>('button, a')
+    const edge = event.shiftKey ? items[0] : items[items.length - 1]
+    if (document.activeElement !== edge) return
+    event.preventDefault()
+    items[event.shiftKey ? items.length - 1 : 0].focus()
+  }
 
   function pointAt(clientX: number) {
     const boxes = [...(lanesRef.current?.children ?? [])].map((child) => child.getBoundingClientRect())
@@ -222,11 +236,11 @@ export default function FlightStage(props: Props) {
       <div className="gm-stage-foot">
         {phase === 'reading' && <button ref={readyRef} type="button" className="gm-primary gm-ready" onClick={onReady} aria-describedby="gm-prompt">Pročitano, idemo</button>}
         {picking && <p className="gm-pick" role="status">{lane === null ? 'Odaberi stazu s točnim odgovorom' : 'Stazu možeš promijeniti do prolaska'}</p>}
-        <div className="gm-lanes" ref={lanesRef} role="group" aria-label={showsAnswers ? 'Odgovori' : 'Upravljanje'}>
+        <div className="gm-lanes" ref={lanesRef} tabIndex={-1} role="group" aria-label={showsAnswers ? 'Odgovori' : 'Upravljanje'}>
           {LANES.map((index) => {
             const answer = question.answers[index]
             const settled = phase === 'action' || phase === 'feedback'
-            const state = settled && index === correctLane ? 'is-correct' : settled && index === lane ? 'is-wrong' : index === lane ? 'is-active' : ''
+            const state = settled && index === correctLane ? 'is-correct' : settled && index === lockedLane ? 'is-wrong' : !settled && index === lane ? 'is-active' : ''
             return <button key={index} type="button" className={`gm-lane ${showsAnswers ? '' : 'is-steer'} ${state}`} disabled={phase !== 'flight' && !picking} aria-pressed={picking ? index === lane : undefined} aria-label={showsAnswers ? undefined : LANE_NAMES[index]} onClick={() => steer(index)}>
               {showsAnswers ? <><kbd>{index + 1}</kbd><span>{answer.text}</span></> : <span aria-hidden="true">{['◀', '▲', '▶'][index]}</span>}
             </button>
@@ -235,12 +249,12 @@ export default function FlightStage(props: Props) {
       </div>
       {children}
     </div>
-    {paused && <div className="gm-pause" role="dialog" aria-modal="true" aria-labelledby="gm-pause-title">
+    {paused && <div className="gm-pause" role="dialog" aria-modal="true" aria-labelledby="gm-pause-title" onKeyDown={keepFocus}>
       <section className="gm-pause-card">
         <h1 id="gm-pause-title">Pauza</h1>
         <button ref={resumeRef} type="button" className="gm-primary" onClick={() => setPaused(false)}>Nastavi</button>
         <button type="button" className="gm-plain" aria-pressed={soundOn} onClick={() => setSoundOn((value) => !value)}>Zvuk: {soundOn ? 'uključen' : 'isključen'}</button>
-        <a className="gm-plain" href="/game">Izađi, odgovori ostaju spremljeni</a>
+        <a className="gm-plain" href={exitHref}>Izađi, odgovori ostaju spremljeni</a>
         <p>Strelice ili A i D za stazu, 1 – 3 za izravan odabir, P za pauzu, M za zvuk.</p>
       </section>
     </div>}

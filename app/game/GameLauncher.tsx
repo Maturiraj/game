@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/hooks/useAuth'
-import { readActiveRound, readMistakes, rememberActiveRound, sessionKey } from '@/lib/game-mode/local-round'
+import { readActiveRound, readMistakes, rememberRound } from '@/lib/game-mode/local-round'
 import type { GameRecipe } from '@/lib/game-mode/types'
 import { GAME_WORLDS } from '@/lib/game-mode/worlds'
 import { trackEvent } from '@/lib/analytics/tracker'
@@ -44,11 +44,11 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setMistakes(readMistakes(world.subjectId))
-      setActiveRound(readActiveRound())
+      setActiveRound(user ? readActiveRound(user.id) : null)
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setReducedMotion(true)
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [world.subjectId])
+  }, [world.subjectId, user])
 
   function unavailable(id: GameRecipe) {
     if (id === 'chapter_boost' && !chapterSlug) return 'Pokreće se iz hrvatske skripte'
@@ -72,8 +72,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error || 'Runda nije pokrenuta.')
       trackEvent({ name: 'game_session_started', meta: { subject: world.subjectId, recipe: chosenRecipe, variant: payload.manifest.experimentVariant, question_count: payload.manifest.questions.length } })
-      sessionStorage.setItem(sessionKey(payload.manifest.id), JSON.stringify(payload))
-      rememberActiveRound(payload.manifest.id)
+      if (!rememberRound(user.id, payload)) throw new Error('Preglednik ne dopušta spremanje runde. Isključi privatni način ili oslobodi prostor.')
       router.push(`/game/runner/${payload.manifest.id}`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Runda nije pokrenuta.')
@@ -83,7 +82,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
   }
 
   if (authLoading) return <main className="gm-shell"><p>Učitavanje…</p></main>
-  if (!user) return <main className="gm-shell"><section className="gm-panel"><h1>Prijavi se za Game Mode</h1><a className="gm-primary" href="/prijava?redirect=/game">Prijava</a></section></main>
+  if (!user) return <main className="gm-shell"><section className="gm-panel"><h1>Prijavi se za Game Mode</h1><a className="gm-primary" href={`/prijava?redirect=${encodeURIComponent(`/game?world=${world.id}`)}`}>Prijava</a></section></main>
 
   return <main className="gm-shell">
     <section className="gm-launch">

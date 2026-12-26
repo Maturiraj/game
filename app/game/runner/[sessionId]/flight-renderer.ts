@@ -145,6 +145,7 @@ export class FlightRenderer {
   private flashColor = GOOD
   private shake = 0
   private labels: string[] = []
+  private labelLayouts = new Map<string, { size: number; lines: string[] }>()
 
   constructor(private canvas: HTMLCanvasElement, private theme: FlightTheme) {
     const context = canvas.getContext('2d', { alpha: false })
@@ -176,7 +177,7 @@ export class FlightRenderer {
     this.ridges = this.theme.waves.map((wave) => [this.paintRidge(wave.ridges[0], 0.075, 3.1), this.paintRidge(wave.ridges[1], 0.05, 5.7)])
   }
 
-  setLabels(labels: string[]) { this.labels = labels }
+  setLabels(labels: string[]) { this.labels = labels; this.labelLayouts.clear() }
 
   celebrate(lane: number) {
     this.flash = 1; this.flashColor = GOOD
@@ -369,7 +370,17 @@ export class FlightRenderer {
 
   private drawLabel(text: string, x: number, y: number, width: number) {
     const c = this.context
-    c.fillStyle = '#fff'
+    // Prijelom se računa jednom po širini, jer vrata mogu čekati dugo.
+    const key = `${Math.round(width / 4)}:${text}`
+    let layout = this.labelLayouts.get(key)
+    if (!layout) { layout = this.layoutLabel(text, width); this.labelLayouts.set(key, layout) }
+    const { size, lines } = layout
+    c.fillStyle = '#fff'; c.font = `700 ${size}px system-ui, sans-serif`
+    lines.forEach((line, index) => c.fillText(line, x, y + (index - (lines.length - 1) / 2) * size * 1.15, width))
+  }
+
+  private layoutLabel(text: string, width: number) {
+    const c = this.context
     let size = clamp(width / 7.5, 14, 22), lines: string[] = []
     for (; size >= 12; size -= 1) {
       c.font = `700 ${size}px system-ui, sans-serif`
@@ -381,7 +392,7 @@ export class FlightRenderer {
       }
       if (lines.length <= 3 && lines.every((line) => c.measureText(line).width <= width)) break
     }
-    lines.slice(0, 3).forEach((line, index) => c.fillText(line, x, y + (index - (Math.min(lines.length, 3) - 1) / 2) * size * 1.15, width))
+    return { size, lines: lines.slice(0, 3) }
   }
 
   private drawCraft(engine: FlightEngine) {

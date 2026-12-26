@@ -10,9 +10,9 @@ import type { GameManifest } from '@/lib/game-mode/types'
 const post = (url: string, body: unknown) => new Request(url, { method: 'POST', body: JSON.stringify(body) })
 
 /** Najmanja zamjena baze: pamti zapise i ne vraća ranije stanje. */
-function fakeAdmin() {
+function fakeAdmin(status: string | null = null) {
   const writes: Array<{ table: string; rows: any }> = []
-  const chain = (): any => ({ eq: chain, select: chain, maybeSingle: async () => ({ data: null }), then: (done: any) => done({ error: null }) })
+  const chain = (): any => ({ eq: chain, select: chain, maybeSingle: async () => ({ data: status ? { status } : null }), then: (done: any) => done({ error: null }) })
   return {
     writes,
     from: (table: string) => ({
@@ -51,6 +51,17 @@ describe('povijest: API runde', () => {
   it('odbija nepoznat predmet i vrstu runde koju svijet nema', async () => {
     expect((await start({ subjectId: 'mat', recipe: 'quick_review' })).status).toBe(400)
     expect((await start({ subjectId: 'pov', recipe: 'chapter_boost' })).status).toBe(400)
+  })
+
+  it('ponovno slanje dovršene runde ne zapisuje ništa', async () => {
+    const { payload } = await start({ subjectId: 'pov', recipe: 'quick_review' })
+    admin = fakeAdmin('completed')
+    mocks.admin.mockReturnValue(admin)
+    const question = payload.manifest.questions[0]
+    const response = await complete(post('http://localhost', { token: payload.token, attempts: [{ questionId: question.id, answerId: question.correctAnswerId, mode: 'runner' }] }), { params: Promise.resolve({ sessionId: payload.manifest.id }) })
+    expect(response.status).toBe(200)
+    expect((await response.json()).verifiedAttempts).toHaveLength(1)
+    expect(admin.writes).toEqual([])
   })
 
   it('ponovljeni odgovor bilježi s težinom 0 i ne mijenja procjenu znanja', async () => {

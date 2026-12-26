@@ -105,7 +105,8 @@ export class FlightEngine {
   }
 
   select(lane: Lane) {
-    if (this.mode === 'cruise' || this.gate?.resolved) return
+    // Prolaskom kroz vrata odgovor je konačan, i nakon što vrata nestanu s ekrana.
+    if (this.mode === 'cruise' || (this.mode === 'gate' && (!this.gate || this.gate.resolved))) return
     this.lane = lane
     if (this.mode === 'gate') this.chosen = lane
   }

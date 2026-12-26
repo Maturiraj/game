@@ -1,46 +1,66 @@
-import type { GameSubjectId } from './types'
+import type { GameManifest, GameSubjectId } from './types'
 
 /** Podaci o rundi na uređaju. Pohrana može biti isključena, pa nijedan poziv ne smije srušiti igru. */
-const ACTIVE = 'maturiraj:game-active'
+const ROUND_PREFIX = 'maturiraj:game:'
+const activeKey = (userId: string) => `maturiraj:game-active:${userId}`
 const mistakesKey = (subjectId: GameSubjectId) => `maturiraj:game-mistakes:${subjectId}`
 const bestKey = (worldId: string) => `maturiraj:game-best:${worldId}`
 
-export const sessionKey = (sessionId: string) => `maturiraj:game:${sessionId}`
+export const sessionKey = (sessionId: string) => `${ROUND_PREFIX}${sessionId}`
 export const checkpointKey = (sessionId: string) => `maturiraj:game-checkpoint:${sessionId}`
 export const pendingKey = (sessionId: string) => `maturiraj:game-pending:${sessionId}`
 
-function read<T>(storage: () => Storage, key: string, fallback: T): T {
+export type StoredAttempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number }
+export type StoredRound = { manifest: GameManifest; token: string; result?: unknown }
+
+function read<T>(key: string, fallback: T): T {
   try {
-    const value = storage().getItem(key)
+    const value = localStorage.getItem(key)
     return value === null ? fallback : JSON.parse(value) as T
   } catch { return fallback }
 }
 
-function write(storage: () => Storage, key: string, value: unknown) {
-  try { storage().setItem(key, JSON.stringify(value)) } catch { /* privatni način */ }
+/** Vraća false kad uređaj ne dopušta spremanje. */
+export function writeLocal(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true } catch { return false }
 }
 
-export function rememberActiveRound(sessionId: string) { write(() => sessionStorage, ACTIVE, sessionId) }
-export function forgetActiveRound() { try { sessionStorage.removeItem(ACTIVE) } catch { /* privatni način */ } }
+export function removeLocal(key: string) { try { localStorage.removeItem(key) } catch { /* privatni način */ } }
 
-/** Prekinuta runda s barem jednim odgovorom i važećom sesijom. */
-export function readActiveRound(): string | null {
-  const id = read<string | null>(() => sessionStorage, ACTIVE, null)
+const expired = (round: StoredRound | null) => !round?.manifest?.expiresAt || new Date(round.manifest.expiresAt).getTime() <= Date.now()
+
+export function readRound(sessionId: string) { return read<StoredRound | null>(sessionKey(sessionId), null) }
+
+/** Sprema novu rundu i čisti istekle, da se na uređaju ne gomilaju. */
+export function rememberRound(userId: string, round: StoredRound) {
+  try {
+    Object.keys(localStorage).filter((key) => key.startsWith(ROUND_PREFIX)).forEach((key) => {
+      if (!expired(read<StoredRound | null>(key, null))) return
+      const id = key.slice(ROUND_PREFIX.length)
+      ;[key, checkpointKey(id), pendingKey(id)].forEach(removeLocal)
+    })
+  } catch { /* privatni način */ }
+  writeLocal(activeKey(userId), round.manifest.id)
+  return writeLocal(sessionKey(round.manifest.id), round)
+}
+
+/** Prekinuta, nedovršena runda ovog korisnika s barem jednim odgovorom. */
+export function readActiveRound(userId: string): string | null {
+  const id = read<string | null>(activeKey(userId), null)
   if (!id) return null
-  const stored = read<{ manifest?: { expiresAt?: string } } | null>(() => sessionStorage, sessionKey(id), null)
-  const checkpoint = read<{ attempts?: unknown[] } | null>(() => localStorage, checkpointKey(id), null)
-  if (!stored?.manifest?.expiresAt || !checkpoint?.attempts?.length) return null
-  return new Date(stored.manifest.expiresAt).getTime() > Date.now() ? id : null
+  const round = readRound(id)
+  const checkpoint = read<{ attempts?: unknown[] } | null>(checkpointKey(id), null)
+  return !expired(round) && !round?.result && checkpoint?.attempts?.length ? id : null
 }
 
 export function readMistakes(subjectId: GameSubjectId): string[] {
-  const value = read<unknown>(() => localStorage, mistakesKey(subjectId), [])
+  const value = read<unknown>(mistakesKey(subjectId), [])
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
 }
-export function writeMistakes(subjectId: GameSubjectId, ids: string[]) { write(() => localStorage, mistakesKey(subjectId), ids) }
+export function writeMistakes(subjectId: GameSubjectId, ids: string[]) { writeLocal(mistakesKey(subjectId), ids) }
 
 export function saveBestScore(worldId: string, score: number) {
-  const previous = Number(read<number>(() => localStorage, bestKey(worldId), 0)) || 0
-  if (score > previous) write(() => localStorage, bestKey(worldId), score)
+  const previous = Number(read<number>(bestKey(worldId), 0)) || 0
+  if (score > previous) writeLocal(bestKey(worldId), score)
   return { best: Math.max(previous, score), isRecord: score > previous }
 }

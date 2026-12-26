@@ -50,7 +50,10 @@ describe('let kroz vrata', () => {
     run(engine, 2.9)
     engine.select(0)
     expect(engine.gate?.chosenLane).toBe(1)
-    expect(engine.lane).toBe(1)
+    run(engine, 2)
+    expect(engine.gate).toBeNull()
+    engine.select(2)
+    expect([engine.lane, engine.chosen]).toEqual([1, 1])
   })
 })
 

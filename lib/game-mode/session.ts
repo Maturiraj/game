@@ -48,7 +48,7 @@ export function buildCroatianGameManifest(input: CreateGameSessionInput): GameMa
 export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
   const subjectId = input.subjectId ?? 'hrv'
   const seed = input.seed ?? hashSeed(`${Date.now()}:${randomUUID()}`)
-  const questionCount = Math.max(8, Math.min(12, input.questionCount ?? 10))
+  const questionCount = Math.max(8, Math.min(12, Math.trunc(Number(input.questionCount ?? 10)) || 10))
   const approved = getLaunchQuestions(subjectId, input.topicId)
   const concepts = (input.conceptIds ?? []).filter(Boolean)
   const errorIds = new Set(input.errorQuestionIds ?? [])

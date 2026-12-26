@@ -1,15 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { checkpointKey, forgetActiveRound, pendingKey, readMistakes, saveBestScore, sessionKey, writeMistakes } from '@/lib/game-mode/local-round'
+import { checkpointKey, pendingKey, readMistakes, readRound, removeLocal, saveBestScore, sessionKey, writeLocal, writeMistakes, type StoredAttempt as Attempt, type StoredRound } from '@/lib/game-mode/local-round'
 import { answerPoints, markRepeats, remainingQuestionIds, updateMistakes, waveFor } from '@/lib/game-mode/round'
-import type { GameManifest, GameQuestion } from '@/lib/game-mode/types'
+import type { GameQuestion } from '@/lib/game-mode/types'
 import { getWorldForSubject } from '@/lib/game-mode/worlds'
 import { trackEvent } from '@/lib/analytics/tracker'
 import FlightStage from './FlightStage'
-
-type StoredSession = { manifest: GameManifest; token: string }
-type Attempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number }
 
 function CityCanvas({ active, reduced }: { active: boolean; reduced: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -69,7 +66,7 @@ function Feedback({ question, locked, isLast, stage, onNext }: { question: GameQ
 }
 
 export default function GameRunner({ sessionId }: { sessionId: string }) {
-  const [stored, setStored] = useState<StoredSession | null>(null)
+  const [stored, setStored] = useState<StoredRound | null>(null)
   const [phase, setPhase] = useState<Phase>('briefing')
   const [postIndex, setPostIndex] = useState(0)
   const [locked, setLocked] = useState<string | null>(null)
@@ -87,9 +84,10 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const value = sessionStorage.getItem(sessionKey(sessionId))
+        const value = readRound(sessionId)
         if (!value) throw new Error('Sesija nije pronađena. Pokreni novu rundu.')
-        setStored(JSON.parse(value))
+        setStored(value)
+        if (value.result) { setResult(value.result); setPhase('results'); return }
         const checkpointValue = localStorage.getItem(checkpointKey(sessionId))
         if (checkpointValue) {
           const saved = JSON.parse(checkpointValue)
@@ -132,7 +130,7 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
   const checkpoint = useCallback((nextAttempts: Attempt[], nextPhase: string) => {
     if (!stored) return
     const questionIndex = nextAttempts.length
-    localStorage.setItem(checkpointKey(sessionId), JSON.stringify({ questionIndex, postIndex, phase: nextPhase, attempts: nextAttempts, flightPoints }))
+    writeLocal(checkpointKey(sessionId), { questionIndex, postIndex, phase: nextPhase, attempts: nextAttempts, flightPoints })
     fetch(`/api/game/sessions/${sessionId}/checkpoint`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: stored.token, checkpoint: { questionIndex, phase: nextPhase, lockedAnswers: nextAttempts.map((attempt) => ({ questionId: attempt.questionId, answerId: attempt.answerId })) } }) }).catch(() => {})
   }, [stored, sessionId, postIndex, flightPoints])
 
@@ -166,9 +164,9 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
       const response = await fetch(`/api/game/sessions/${sessionId}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: stored.token, attempts: nextAttempts }) })
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error || 'Rezultat nije spremljen.')
-      localStorage.removeItem(checkpointKey(sessionId))
-      localStorage.removeItem(pendingKey(sessionId))
-      forgetActiveRound()
+      writeLocal(sessionKey(sessionId), { ...stored, result: payload })
+      removeLocal(checkpointKey(sessionId))
+      removeLocal(pendingKey(sessionId))
       const verifiedRunner = payload.verifiedAttempts?.filter((attempt: any) => attempt.mode === 'runner' && !attempt.repeat) ?? []
       const verifiedPost = payload.verifiedAttempts?.filter((attempt: any) => attempt.mode === 'post_check') ?? []
       trackEvent({ name: 'game_session_completed', meta: { subject: world.subjectId, variant: stored.manifest.experimentVariant, runner_correct: verifiedRunner.filter((attempt: any) => attempt.correct).length, runner_total: verifiedRunner.length } })
@@ -177,7 +175,7 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
       if (flight) setRecord(saveBestScore(world.id, score))
       setResult(payload); setPhase('results')
     } catch (caught) {
-      localStorage.setItem(pendingKey(sessionId), JSON.stringify({ token: stored.token, attempts: nextAttempts }))
+      writeLocal(pendingKey(sessionId), { token: stored.token, attempts: nextAttempts })
       setError(caught instanceof Error ? caught.message : 'Rezultat nije spremljen. Pokušaj je sačuvan na uređaju.')
     } finally {
       saving.current = false
@@ -216,14 +214,14 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
   const progress = `${Math.min(position, questionIds.length)}/${questionIds.length}`
   const problem = error && <p className="gm-error" role="alert">{error} <button type="button" onClick={() => complete()}>Pokušaj ponovno</button></p>
 
-  if (flight && phase !== 'post_check') return <FlightStage theme={flight} seed={manifest.seed} motorAssist={Boolean(manifest.accessibility.motorAssist)} phase={phase} wave={wave} question={question} progress={progress} isReturn={isReturn} score={score} hint={hint}
+  if (flight && phase !== 'post_check') return <FlightStage theme={flight} seed={manifest.seed} motorAssist={Boolean(manifest.accessibility.motorAssist)} phase={phase} wave={wave} question={question} progress={progress} isReturn={isReturn} score={score} hint={hint} locked={locked} exitHref={`/game?world=${world.id}`}
     onSegmentEnd={() => { startedAt.current = Date.now(); setPhase('reading') }} onReady={() => setPhase('gate')} onAnswer={choose} onFlightPoints={(points) => setFlightPoints((value) => value + points)}>
     {showFeedback && <Feedback key={attempts.length} question={question} locked={locked} isLast={isLast} stage onNext={next} />}
     {problem}
   </FlightStage>
 
   return <main className="gm-runner">
-    <header className="gm-runner-head"><a href="/game" aria-label="Izađi iz runde">× Izađi</a><span>{isPost ? `Provjera ${postIndex + 1}/${manifest.postCheck.length}` : progress}</span><span>{isPost ? 'Bez leta' : isReturn ? 'Vraćeno pitanje' : world.title}</span></header>
+    <header className="gm-runner-head"><a href={`/game?world=${world.id}`} aria-label="Izađi iz runde">× Izađi</a><span>{isPost ? `Provjera ${postIndex + 1}/${manifest.postCheck.length}` : progress}</span><span>{isPost ? 'Bez leta' : isReturn ? 'Vraćeno pitanje' : world.title}</span></header>
     {!world.flight && <CityCanvas active={phase === 'action'} reduced={reduced} />}
     <section className={`gm-question ${world.flight ? 'is-flat' : ''}`} aria-live="polite">
       {isPost && <p className="gm-eyebrow">KRATKA PROVJERA</p>}

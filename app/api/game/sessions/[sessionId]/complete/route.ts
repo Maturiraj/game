@@ -48,6 +48,11 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
 
     const admin = optionalGameAdmin()
     const masteryChanges = []
+    // Ponovno slanje iste runde vraća rezultat, ali ne broji znanje drugi put.
+    const { data: saved } = admin
+      ? await admin.from('game_sessions').select('status').eq('id', sessionId).eq('user_id', user.id).maybeSingle()
+      : { data: null }
+    const alreadyCompleted = saved?.status === 'completed'
     for (const [conceptId, conceptAttempts] of byConcept) {
       let existing: any = null
       if (admin) {
@@ -56,12 +61,12 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
       }
       const result = applyMasteryEvidence(existing ? {
         alpha: Number(existing.alpha), beta: Number(existing.beta), hasNonRunnerEvidence: existing.has_non_runner_evidence,
-      } : null, conceptAttempts.map((attempt) => ({ correct: attempt.correct, mode: attempt.mode, classification: attempt.classification })))
+      } : null, alreadyCompleted ? [] : conceptAttempts.map((attempt) => ({ correct: attempt.correct, mode: attempt.mode, classification: attempt.classification })))
       const lastCorrect = conceptAttempts.at(-1)?.correct ?? false
       const nextReviewAt = new Date(Date.now() + (lastCorrect ? 2 : 1) * 86400000).toISOString()
       const change = { conceptId, mastery: result.mastery, nextReviewAt }
       masteryChanges.push(change)
-      if (admin) {
+      if (admin && !alreadyCompleted) {
         const { error } = await admin.from('user_concept_mastery').upsert({
           user_id: user.id, subject_id: manifest.subjectId, concept_id: conceptId,
           alpha: result.alpha, beta: result.beta, mastery: result.mastery,
@@ -72,7 +77,7 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
       }
     }
 
-    if (admin) {
+    if (admin && !alreadyCompleted) {
       const rows = normalized.flatMap((attempt) => attempt.question.conceptIds.map((conceptId) => ({
         session_id: sessionId, user_id: user.id, subject_id: manifest.subjectId, question_id: attempt.question.id,
         concept_id: conceptId, mode: attempt.mode, classification: attempt.classification,
