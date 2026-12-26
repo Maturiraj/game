@@ -30,7 +30,6 @@
 [2024, "II", 3, "Koja je glavna svrha BIOS-a i UEFI-a?", ["izrada sigurnosnih kopija", "pohrana korisničkih podataka", "pokretanje operacijskoga sustava", "upravljanje mrežnom komunikacijom"], "C"],
 [2024, "II", 4, "Koja komponenta računala pamti podatke i nakon isključivanja računala?", ["RAM", "CPU", "SSD", "GPU"], "C"],
 [2024, "II", 5, "Tintni pisači najčešće koriste četiri spremnika za četiri različite boje CMYK. Koju boju predstavlja kratica C?", ["crnu", "cyan", "carbon", "crvenu"], "B"],
-[2024, "II", 6, "Koji je program prvenstveno namijenjen radu s datotekama s nastavkom .xlsx?", ["Word", "Excel", "Access", "PowerPoint"], "B"],
 [2024, "II", 16, "Što je od navedenoga zlonamjerni program koji kriptira korisnikove datoteke, a autori zlonamjernoga programa za njihovo korištenje traže otkupninu?", ["adware", "ransomware", "računalni crv", "trojanski konj"], "B"],
 [2023, "I", 1, "Što je od navedenoga kratica za neku od magnetskih memorija?", ["SSD", "RAM", "HDD", "DVD"], "C"],
 [2023, "I", 2, "Što od navedenoga vrijedi pri usporedbi RAM-a i registra?", ["RAM ima veći kapacitet od registra.", "Registar ima veći kapacitet od RAM-a.", "Registar je sporiji od RAM-a.", "RAM i registar imaju jednaki kapacitet."], "A"],

@@ -89,3 +89,17 @@ pig 2013-II 19 # sumnja recenzenta: sporno ili ovisi o izvoru
 eti 2012-II 19 # sumnja recenzenta: sporno ili ovisi o izvoru
 vje 2022-I 14 # sumnja recenzenta: sporno ili ovisi o izvoru
 gla 2019-II 9 # sumnja recenzenta: sporno ili ovisi o izvoru
+geo 2019-II 27 # bliski duplikat novijega pitanja
+geo 2016-II 11 # bliski duplikat novijega pitanja
+bio 2022-I 14 # bliski duplikat novijega pitanja
+bio 2021-II 13 # bliski duplikat novijega pitanja
+kem 2014-II 14 # bliski duplikat novijega pitanja
+kem 2015-II 4 # bliski duplikat novijega pitanja
+kem 2013-II 21 # bliski duplikat novijega pitanja
+psi 2020-I 4 # bliski duplikat novijega pitanja
+inf 2024-II 6 # bliski duplikat novijega pitanja
+eti 2025-II 13 # bliski duplikat novijega pitanja
+vje 2023-I 2 # bliski duplikat novijega pitanja
+bio 2022-II 14 # bliski duplikat novijega pitanja
+psi 2019-I 5 # bliski duplikat novijega pitanja
+bio 2020-I 37 # bliski duplikat novijega pitanja
