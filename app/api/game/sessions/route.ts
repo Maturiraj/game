@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isGameModeEnabled } from '@/lib/config/featureFlags'
+import { getUserTier } from '@/lib/billing/subscriptions'
+import { describeLimit, firstRoundToday } from '@/lib/game-mode/daily-limit'
 import { buildGameManifest } from '@/lib/game-mode/session'
 import { getWorldForSubject } from '@/lib/game-mode/worlds'
 import { signGameManifest } from '@/lib/game-mode/signing'
@@ -8,6 +10,7 @@ import type { GameRecipe } from '@/lib/game-mode/types'
 import { migrateLegacyCroatianProgress } from '@/lib/game-mode/migrate-legacy'
 import { hashSeed } from '@/lib/game-mode/seeded'
 
+const PRIVATE = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' }
 const RECIPES = new Set<GameRecipe>(['quick_review', 'mistake_review', 'chapter_boost'])
 
 export async function POST(request: Request) {
@@ -23,6 +26,13 @@ export async function POST(request: Request) {
     if (!world || !RECIPES.has(body?.recipe) || !world.recipes.includes(body.recipe)) {
       return NextResponse.json({ error: 'Neispravan predmet ili recept.' }, { status: 400 })
     }
+    // Besplatan račun ima jednu rundu dnevno, ukupno za sve predmete.
+    const admin = optionalGameAdmin()
+    const limited = admin !== null && await getUserTier(user.id) === 'free'
+    if (admin && limited) {
+      const used = await firstRoundToday(admin, user.id)
+      if (used) return NextResponse.json(describeLimit(used), { status: 403, headers: PRIVATE })
+    }
     const manifest = buildGameManifest({
       subjectId: world.subjectId,
       recipe: body.recipe,
@@ -32,7 +42,6 @@ export async function POST(request: Request) {
       accessibility: body.accessibility ?? {},
       questionCount: body.questionCount,
     })
-    const admin = optionalGameAdmin()
     if (admin) {
       // Pokus s kontrolnom skupinom postoji samo za hrvatski.
       if (world.subjectId === 'hrv') {
@@ -59,6 +68,14 @@ export async function POST(request: Request) {
         runtime_version: manifest.runtimeVersion,
       })
       if (error) throw error
+      if (limited) {
+        // Dva istodobna zahtjeva oba prođu prvu provjeru, pa ostaje samo ranija runda.
+        const first = await firstRoundToday(admin, user.id)
+        if (first && first.id !== manifest.id) {
+          await admin.from('game_sessions').delete().eq('id', manifest.id).eq('user_id', user.id)
+          return NextResponse.json(describeLimit(first), { status: 403, headers: PRIVATE })
+        }
+      }
     }
     return NextResponse.json({ manifest, token: signGameManifest(manifest) }, { status: 201 })
   } catch (error) {

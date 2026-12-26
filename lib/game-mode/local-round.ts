@@ -1,4 +1,4 @@
-import type { AnswerVerdict, GameManifest, GameSubjectId } from './types'
+import type { GameAttempt, GameManifest, GameSubjectId } from './types'
 
 /** Podaci o rundi na uređaju. Pohrana može biti isključena, pa nijedan poziv ne smije srušiti igru. */
 const ROUND_PREFIX = 'maturiraj:game:'
@@ -10,7 +10,7 @@ export const sessionKey = (sessionId: string) => `${ROUND_PREFIX}${sessionId}`
 export const checkpointKey = (sessionId: string) => `maturiraj:game-checkpoint:${sessionId}`
 export const pendingKey = (sessionId: string) => `maturiraj:game-pending:${sessionId}`
 
-export type StoredAttempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number; verdict: AnswerVerdict }
+export type { GameAttempt as StoredAttempt } from './types'
 export type StoredRound = { manifest: GameManifest; token: string; result?: unknown }
 
 function read<T>(key: string, fallback: T): T {
@@ -42,6 +42,17 @@ export function rememberRound(userId: string, round: StoredRound) {
   } catch { /* privatni način */ }
   writeLocal(activeKey(userId), round.manifest.id)
   return writeLocal(sessionKey(round.manifest.id), round)
+}
+
+/** Vraća na uređaj rundu koju poslužitelj još drži otvorenom. Noviji zapis na uređaju ima prednost. */
+export function restoreRound(userId: string, round: StoredRound, attempts: GameAttempt[]) {
+  const key = checkpointKey(round.manifest.id)
+  const local = read<{ attempts?: unknown[] } | null>(key, null)
+  if (attempts.length > (local?.attempts?.length ?? 0)) {
+    const answeredAfter = attempts.filter((attempt) => attempt.mode === 'post_check').length
+    writeLocal(key, { postIndex: Math.max(0, answeredAfter - 1), phase: answeredAfter ? 'post_check' : 'feedback', attempts, flightPoints: 0 })
+  }
+  return rememberRound(userId, round)
 }
 
 /** Prekinuta, nedovršena runda ovog korisnika s barem jednim odgovorom. */

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mocks = vi.hoisted(() => ({ admin: vi.fn(), user: vi.fn() }))
+const mocks = vi.hoisted(() => ({ admin: vi.fn(), user: vi.fn(), tier: vi.fn() }))
+vi.mock('@/lib/billing/subscriptions', () => ({ getUserTier: mocks.tier }))
 vi.mock('@/lib/game-mode/server', () => ({ optionalGameAdmin: mocks.admin, requireGameUser: mocks.user }))
 vi.mock('@/lib/game-mode/migrate-legacy', () => ({ migrateLegacyCroatianProgress: async () => ({ migrated: false }) }))
 
@@ -40,6 +41,7 @@ describe('API runde', () => {
     admin = fakeAdmin()
     mocks.admin.mockReturnValue(admin)
     mocks.user.mockResolvedValue({ id: 'korisnik' })
+    mocks.tier.mockResolvedValue('pro')
   })
 
   it('stvara sesiju povijesti bez hrvatskog pokusa', async () => {
