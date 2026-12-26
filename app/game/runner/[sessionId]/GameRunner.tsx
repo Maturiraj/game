@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameManifest } from '@/lib/game-mode/types'
 import { trackEvent } from '@/lib/analytics/tracker'
 
-type StoredSession = { manifest: GameManifest; token: string }
+type StoredSession = { manifest: GameManifest; token: string; userId?: string }
 type Attempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number }
 
 function CityCanvas({ active, reduced }: { active: boolean; reduced: boolean }) {
@@ -119,7 +119,7 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
       trackEvent({ name: 'game_post_check_completed', meta: { subject: 'hrv', correct: verifiedPost.filter((attempt: any) => attempt.correct).length, total: verifiedPost.length } })
       setResult(payload); setPhase('results')
     } catch (caught) {
-      localStorage.setItem(`maturiraj:game-pending:${sessionId}`, JSON.stringify({ token: stored.token, attempts: nextAttempts }))
+      localStorage.setItem(`maturiraj:game-pending:${sessionId}`, JSON.stringify({ token: stored.token, attempts: nextAttempts, userId: stored.userId }))
       setError(caught instanceof Error ? caught.message : 'Rezultat nije spremljen. Pokušaj je sačuvan na uređaju.')
     }
   }
