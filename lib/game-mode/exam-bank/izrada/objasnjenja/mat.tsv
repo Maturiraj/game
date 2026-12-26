@@ -1,0 +1,64 @@
+2025-I-A 18	Pravci su okomiti kad im je skalarni umnožak normala 0. Normale su (A, 4) i (1, B), pa je A · 1 + 4 · B = 0.
+2025-II-A 7	Sinus je neparan, a vrijednosti funkcije 2 sin x ostaju između −2 i 2. Funkcija 2x nije omeđena, 2ˣ nije neparna, a kosinus je parna funkcija.
+2024-I-A 12	S₁₀ = 10/2 · (2a₁ + 9d) = 5 · (4p + 9/5) = 20p + 9. Razlika se množi s 9, a ne s 10, jer do desetoga člana ima devet koraka.
+2024-I-B 3	Zbroj triju brojeva je 3 · 13 = 39, pa je x = 39 − 9 − 11 = 19.
+2024-II-A 18	Vektor AB = (2 − (−1), 3 − 7) = (3, −4), a duljina mu je √(9 + 16) = 5.
+2023-II-A 4	Uvjet ispunjavaju 1, 2, 3 i 5: neparni su 1, 3 i 5, a manji od četiri još i 2. To su 4 od 6 ishoda, dakle 2/3.
+2022-I-A 18	Kut uz kraću osnovicu je 25° + 110° = 135°, pa je kut uz dulju 45°. Dijagonala i krak zatvaraju 110°, a treći je kut toga trokuta 25°. Prema poučku o sinusima krak je 15 · sin 25° / sin 45° ≈ 8,97 cm.
+2022-I-A 23	Derivacija je f′(x) = 11/(x + 2)² i pozitivna je svugdje gdje je funkcija definirana. Zato raste na oba intervala domene, a u x = −2 ima prekid.
+2022-II-B 5	U drugoj minuti istrčao je 10 % više od 30 %, a to je 1,1 · 30 % = 33 % staze. Ukupno je 30 % + 33 % = 63 %.
+2021-I-A 10	Za elipsu vrijedi e² = a² − b² = 64 − 48 = 16, pa je e = 4. Žarišta su udaljena 2e = 8.
+2020-I-A 1	Broj je djeljiv sa 6 ako je paran i zbroj znamenaka mu je djeljiv s 3. Zbroj 9 + 0 + 7 + 7 = 23, pa uz 4 daje 27, a 4 je paran. Uz 6 zbroj je 29.
+2020-I-A 6	Sestrin je korak 88 % bratova, pa je 9 cm ostalih 12 %. Bratov je korak 9 : 0,12 = 75 cm, a sestrin 75 − 9 = 66 cm.
+2020-I-A 9	Obujam polukugle je pola obujma kugle: 2/3 · π · r³ = 2/3 · π · 2,4³ ≈ 28,95 m³.
+2020-II-A 8	Poučak o kosinusu: c² = 7,2² + 6,5² − 2 · 7,2 · 6,5 · cos 31° ≈ 13,86, pa je c ≈ 3,72 cm.
+2020-II-A 10	Pravci su usporedni. Udaljenost je |6 − (−9)| / √(1 + (3/4)²) = 15 / 1,25 = 12. Razlika odsječaka 15 mjeri se po osi y, a ne okomito na pravce.
+2020-II-A 13	Binomni koeficijenti su simetrični: C(n, m) = C(n, n − m). Ovdje je 24 − (k + 13) = 11 − k.
+2019-II-A 1	Prirodni brojevi 1, 2, 3… podskup su cijelih brojeva. Cijeli brojevi su racionalni, a racionalni, kao 1/2, ne moraju biti cijeli.
+2019-II-A 2	Iz t = 1/r − m/h slijedi m/h = 1/r − t. Množenjem s h dobije se m = h(1/r − t).
+2017-I-A 2	Mora biti |x| ≤ 36/17 ≈ 2,1 i x ≠ 0, jer se s nulom ne dijeli. Ostaju −2, −1, 1 i 2.
+2017-I-A 10	Prema nejednakosti trokuta c > a − b = b. Nasuprot duljoj stranici veći je kut, pa iz c > b slijedi γ > β.
+2017-I-B 1	U otvorenom su intervalu brojevi veći od −4 i manji od −2. Od ponuđenih je to samo −3.
+2017-I-B 12	Krak i kraća osnovica jednaki su, pa dijagonala raspolavlja kut α uz dulju osnovicu. U trokutu s duljom osnovicom vrijedi α/2 + α + 105° = 180°, dakle α = 50°.
+2017-II-A 2	1 − √2 ≈ −0,41, pa je apsolutna vrijednost manja od 0,5. Ostali brojevi približno iznose −0,81, 0,63 i 0,71.
+2017-II-A 14	Polumjer kružnice upisane bazi je 7,5 · √3/6 ≈ 2,17 cm. Visina, taj polumjer i visina pobočke čine pravokutan trokut, pa je v = 2,17 · tg 52° ≈ 2,77 cm.
+2016-II-B 1	Cijeli brojevi su …, −2, −1, 0, 1, 2, …, bez decimalnoga dijela. −2,5 i 5/2 nisu cijeli, a √5 je iracionalan.
+2016-II-B 3	Do 15. svibnja u 21:20 prođu 24 sata. Do ponoći je još 2 h 40 min, a zatim 7 h 15 min. Ukupno je 33 h 55 min.
+2014-I-A 1	Jednadžbu pV = nRT treba podijeliti s RT, jer se n množi s RT. Oduzimanje bi vrijedilo samo da je RT pribrojnik.
+2014-I-A 2	Množenjem sa 6 dobije se −2 < x < 5. Cijeli su brojevi −1, 0, 1, 2, 3 i 4, a zbroj im je 9.
+2014-I-A 3	Masa = gustoća · volumen = 3 940 · 1,629 · 10²⁰ = 6 418,26 · 10²⁰ = 6,41826 · 10²³ kg.
+2014-I-A 4	Točke (2, 0) i (0, 5) odsječci su na osima. Segmentni oblik pravca je x/m + y/n = 1, pa je m = 2 i n = 5.
+2014-I-A 5	Kraća je dijagonala nasuprot šiljastom kutu. Prema poučku o kosinusu d² = 42,3² + 58,1² − 2 · 42,3 · 58,1 · cos 74°35′ ≈ 3 858, pa je d ≈ 62,1 cm.
+2014-I-A 6	Drugi se popust računa od već snižene cijene: 173 · 0,8 · 0,9 = 124,56 kn. Popusti se ne zbrajaju u 30 %.
+2014-I-A 7	U f umjesto x uvrsti x² − 3: brojnik je x² − 3 + 3 = x², a nazivnik x² − 3 − 1 = x² − 4.
+2014-I-A 8	Kompleksan je broj realan kad mu je imaginarni dio 0. Kako je sin π = 0, broj iznosi −2. Sinusi kutova π/2, π/3 i π/4 nisu nula.
+2014-I-A 9	z − 3 = −2 + 2i, pa je |z − 3| = √((−2)² + 2²) = √8 = 2√2.
+2014-I-A 10	Svaka se točka pravca projicira duž okomice na ravninu. Pravac je sam ta okomica, pa sve točke padaju u njegovo probodište s ravninom.
+2014-I-A 12	Uvrsti y = 3 − x u jednadžbu hiperbole: x² + 2x − 15 = 0, pa je x = 3 ili x = −5. Sjecišta su (3, 0) i (−5, 8), a udaljena su √(8² + 8²) = 8√2.
+2014-II-A 1	∛27 = 3 jer je 3³ = 27, a 3 je prirodan broj. √125 = 5√5 je iracionalan, a mješoviti brojevi nisu cijeli.
+2014-II-A 2	Brojevi su od nule udaljeni manje od 2,5: −2, −1, 0, 1 i 2. Ne zaboravi negativne brojeve i nulu.
+2014-II-A 3	Sve pretvori u litre: 0,6 m³ = 600 L, a 20 000 cm³ = 20 L. Zbroj je 50 + 600 + 20 = 670 L.
+2014-II-A 4	Zbroj ima 4 + 3 = 7 jednakih dijelova, a jedan je 30,66 : 7 = 4,38. Razlika brojeva je upravo jedan dio.
+2014-II-A 5	Množenjem s x dobije se 2x² + 11x − 21 = 0. Prema Vièteovim formulama zbroj rješenja je −b/a = −11/2 = −5,5.
+2014-II-A 6	Vrijednosti sinusa uvijek su između −1 i 1, pa sin x ne može biti −2. Tangens može poprimiti svaku realnu vrijednost.
+2014-II-A 8	U četvrtom je kvadrantu sinus negativan, pa je sin x = −0,8. Zatim cos(x − π/3) = 0,6 · 0,5 + (−0,8) · √3/2 ≈ −0,39282.
+2014-II-A 9	y = 2³ · 2^(log₂ x) = 8x, pa je x = y/8.
+2014-II-A 15	a₁₀ = S₁₀ − S₉ = (10b − 200) − (9b − 162) = b − 38. Iz b − 38 = −16 slijedi b = 22.
+2013-I-B 11	Uvrsti x = 2: m − 6 = [FRAC:1|5], pa je m = 6 + [FRAC:1|5] = [FRAC:31|5].
+2013-II-A 10	Drugi je korijen definiran kad je izraz pod njim veći ili jednak 0, dakle f(x) ≥ 0. Logaritam traži f(x) > 0, a razlomak f(x) ≠ 0.
+2013-II-B 2	(−0,2)² = 0,04, a u zagradi je 10,5 + 1,25 = 11,75. Prvo se dijeli: 1 : 11,75 ≈ 0,0851. Zatim je 0,04 − 0,0851 ≈ −0,0451.
+2013-II-B 5	(a − 1)(a + 2) = a² + a − 2. Množenjem s a dobije se a³ + a² − 2a.
+2012-I-A 2	Kvadrat najviše 8 imaju −2, −1, 0, 1 i 2. Već je 3² = 9 previše.
+2012-I-A 9	Kut u vrhu B je 180° − 46° − 60° = 74°. Obodni kutovi nad istim lukom su jednaki, pa je ∠ABD = ∠ACD = 30°. Zato je ∠CBD = 74° + 30° = 104°.
+2012-I-B 13	a = 16 − 8 = 8, b = 4 : [FRAC:1|3] = 12, c = [FRAC:2|3] · 2 + 1 = [FRAC:7|3]. Zatim a · c + b = [FRAC:56|3] + 12 = [FRAC:92|3].
+2012-II-A 14	Iz (x − 2)(x + 3) = 4(2x − 3) slijedi x² − 7x + 6 = 0, pa je x = 1 ili x = 6. Logaritmi traže x > 2, zato vrijedi samo x = 6.
+2012-Z-A 11	(x³ + x⁴)¹⁰ = x³⁰ · (1 + x)¹⁰. Uz x³³ stoji koeficijent uz x³ iz (1 + x)¹⁰, a to je C(10, 3) = 120.
+2012-Z-B 8	Treba 1564 · 3 = 4692 minute, a jedan zaposlenik radi 8 · 60 = 480 minuta. 4692 : 480 ≈ 9,8, pa ih treba najmanje 10.
+2011-II-A 14	(2n² + 1)/(n² − 1) = 2 + 3/(n² − 1), pa n² − 1 mora dijeliti 3. To vrijedi za n² = 0 i n² = 4, dakle za −2, 0 i 2.
+2011-Z-A 9	Prvi je dio (a² − b²)/(ab) : (a + b) = (a − b)/(ab). Kad se doda (a − b)/b, dobije se (a − b)(1 + a)/(ab). Množenjem s b/(1 + a) ostaje (a − b)/a.
+2011-Z-A 13	Uz t = x² vrijedi t² − 3t + 2 = 0, pa je x² = 1 ili x² = 2. Rješenja ±√2 nisu racionalna. Ostale jednadžbe imaju samo racionalna rješenja.
+2011-Z-A 15	Promjer AC raspolavlja tetivu BD u točki E, pa je |ED| = √10/2 i |CE| = √(125 − 2,5) ≈ 11,07. Kut u vrhu D je pravi, pa je |CD|² = |CE| · |AC| i |AC| ≈ 125 : 11,07 ≈ 11,29 cm.
+2010-I-A 13	Prva je zagrada (a³ + a² + a + 1)/a⁴ − 1/(a − 1) = −1/(a⁴(a − 1)). Množenjem s (1 − a³)/a dobije se (a³ − 1)/(a⁵(a − 1)) = (a² + a + 1)/a⁵.
+2010-II-A 11	Zagrada je (4a² + 1)/(2a − 1)². Kako je 16a⁴ − 1 = (4a² + 1)(2a − 1)(2a + 1), nakon kraćenja ostaje 1/(2a − 1)³.
+2010-Z-B 2	Od 18. travnja u 9:15 do 20. travnja u 9:15 prođe 48 sati. Do podneva su još 2 sata i 45 minuta.
+2010-Z-B 16	(x − 3)(x + 2) = x² − x − 6. Množenjem s 2x − 1 dobije se 2x³ − 2x² − 12x − x² + x + 6 = 2x³ − 3x² − 11x + 6.

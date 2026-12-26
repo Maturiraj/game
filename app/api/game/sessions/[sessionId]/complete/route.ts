@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { explanationAccess, toVerdict } from '@/lib/game-mode/plan'
 import { getGameQuestion } from '@/lib/game-mode/registry'
 import { markRepeats, MAX_ROUND_ATTEMPTS } from '@/lib/game-mode/round'
 import { getWorldForSubject } from '@/lib/game-mode/worlds'
@@ -94,9 +95,9 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
 
     const weakest = [...masteryChanges].sort((a, b) => a.mastery - b.mastery)[0]
     const linked = normalized.find((attempt) => attempt.question.conceptIds.includes(weakest?.conceptId ?? ''))?.question
+    const access = await explanationAccess(user.id)
     return NextResponse.json({
-      verifiedAttempts: normalized.map((attempt) => ({ questionId: attempt.question.id, correct: attempt.correct, mode: attempt.mode, repeat: attempt.repeat,
-        correctAnswerId: attempt.question.correctAnswerId, explanation: attempt.question.explanation })),
+      verifiedAttempts: normalized.map((attempt) => ({ questionId: attempt.question.id, mode: attempt.mode, repeat: attempt.repeat, ...toVerdict(attempt.question, attempt.correct, access) })),
       masteryChanges,
       nextBestAction: linked?.chapterSlug
         ? { type: 'script', label: 'Ponovi povezano poglavlje', href: `/skripte/hrv/${linked.chapterSlug}` }

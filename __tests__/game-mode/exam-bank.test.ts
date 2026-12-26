@@ -23,8 +23,18 @@ describe.each(SUBJECTS)('ispitna pitanja: %s', (subjectId) => {
       expect(question.answers.length, question.id).toBeLessThanOrEqual(4)
       expect(new Set(question.answers.map((answer) => answer.text)).size, question.id).toBe(question.answers.length)
       expect(question.answers.some((answer) => answer.id === question.correctAnswerId), question.id).toBe(true)
+      expect(question.explanation.trim(), question.id).not.toBe('')
       expect(question.prompt.length, question.id).toBeLessThanOrEqual(200)
       expect([question.prompt, ...question.answers.map((answer) => answer.text)].join(' '), question.id).not.toMatch(/[\uf000-\uf8ff\ufffd\u0400-\u04ff]/)
+    }
+  })
+
+  // Matematika, engleski i hrvatski dijele objašnjenja sa simulatorom, pa im duljina nije ujednačena.
+  it.skipIf(['mat', 'eng', 'hrv'].includes(subjectId))('objašnjava svaki odgovor kratko i svojim riječima', () => {
+    for (const question of questions) {
+      expect(question.explanation.length, question.id).toBeGreaterThanOrEqual(55)
+      expect(question.explanation.length, question.id).toBeLessThanOrEqual(260)
+      expect(question.explanation, question.id).not.toMatch(/\?\?|—/)
     }
   })
 

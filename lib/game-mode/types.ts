@@ -34,7 +34,10 @@ export type CroatianGameQuestion = GameQuestion & { subjectId: 'hrv' }
 /** Dio pitanja koji smije u preglednik. Rješenje i objašnjenje stižu tek nakon odgovora. */
 export type PublicGameQuestion = Pick<GameQuestion, 'id' | 'subjectId' | 'conceptIds' | 'chapterSlug' | 'mode' | 'prompt' | 'answers' | 'source'>
 
-export type AnswerVerdict = { correct: boolean; correctAnswerId: string; explanation: string }
+/** `locked`: objašnjenje je u plaćenom planu. `unavailable`: plan se trenutačno ne može provjeriti. */
+export type ExplanationAccess = 'full' | 'locked' | 'unavailable'
+
+export type AnswerVerdict = { correct: boolean; correctAnswerId: string; explanationAccess: ExplanationAccess; explanation?: string }
 
 export type GameAttempt = { questionId: string; answerId: string; mode: 'runner' | 'post_check'; classification: 'learning'; responseMs: number; sequence: number; verdict: AnswerVerdict }
 

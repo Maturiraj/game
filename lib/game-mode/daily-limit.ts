@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { toVerdict } from './plan'
 import { getGameQuestion } from './registry'
 import { signGameManifest } from './signing'
 import type { DailyLimit, GameManifest } from './types'
@@ -45,7 +46,7 @@ export function describeLimit(round: SessionRow, now = Date.now()): DailyLimit {
     return [{
       questionId: question.id, answerId, sequence, responseMs: 0, classification: 'learning' as const,
       mode: post.has(question.id) ? 'post_check' as const : 'runner' as const,
-      verdict: { correct: answerId === question.correctAnswerId, correctAnswerId: question.correctAnswerId, explanation: question.explanation },
+      verdict: toVerdict(question, answerId === question.correctAnswerId, 'locked'),
     }]
   })
   return { ...limit, active: { manifest: round.manifest, token: signGameManifest(round.manifest), attempts } }

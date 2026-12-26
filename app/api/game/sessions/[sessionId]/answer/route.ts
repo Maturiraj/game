@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { isGameModeEnabled } from '@/lib/config/featureFlags'
+import { explanationAccess, toVerdict } from '@/lib/game-mode/plan'
 import { getGameQuestion } from '@/lib/game-mode/registry'
 import { requireGameUser } from '@/lib/game-mode/server'
 import { verifyGameManifest } from '@/lib/game-mode/signing'
-import type { AnswerVerdict } from '@/lib/game-mode/types'
 import { canonicalAnswerIsCorrect } from '@/lib/learning/hrv-engine'
 
 const PRIVATE = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' }
@@ -23,12 +23,8 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
     if (!question || !question.answers.some((answer) => answer.id === body.answerId)) {
       return NextResponse.json({ error: 'Neispravan odgovor.' }, { status: 400 })
     }
-    const verdict: AnswerVerdict = {
-      correct: canonicalAnswerIsCorrect(question.correctAnswerId, body.answerId),
-      correctAnswerId: question.correctAnswerId,
-      explanation: question.explanation,
-    }
-    return NextResponse.json(verdict, { headers: PRIVATE })
+    const correct = canonicalAnswerIsCorrect(question.correctAnswerId, body.answerId)
+    return NextResponse.json(toVerdict(question, correct, await explanationAccess(user.id)), { headers: PRIVATE })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Odgovor nije provjeren.' }, { status: 400 })
   }

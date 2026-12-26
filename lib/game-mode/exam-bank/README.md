@@ -19,6 +19,14 @@ BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 banka.py
 - `indeksi.py` vraća eksponente i indekse prema položaju znakova u PDF-u. Nesigurna pitanja odbacuje.
 - `odbaceno.txt` navodi pitanja izbačena nakon pregleda, s razlogom. `slova.txt` navodi pitanja iz kojih je uklonjena zalutala oznaka.
 
+## Objašnjenja
+
+Objašnjenja u `izrada/objasnjenja/<predmet>.tsv` (`rok broj`, tabulator, tekst) napisana su za igru i nisu službena. Izradio ih je AI, a drugi ih je neovisno pregledao. Nastavnik ih nije pregledao. `banka.py` ih upisuje u banku.
+
+Tekst objašnjenja poslužitelj šalje samo uz Standard i Pro (`../plan.ts`).
+
+Objašnjenje se ispravlja u `.tsv` datoteci pa se banka ponovno složi. Odgovori se u igri miješaju, pa objašnjenje ne smije upućivati na njihovo slovo.
+
 ## Matematika i engleski
 
 Dolaze iz uređenih ispita modula `ispiti`, zajedno s objašnjenjima. Potrebna je sastavljena aplikacija:
@@ -30,4 +38,4 @@ BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 uredeni.py
 
 - Engleski uzima samo rečenice u kojima je jedan odgovor jednoznačan i bez cijelog teksta.
 - `kljuc2.py` uspoređuje ključeve sa službenima, a `vjerno.py` tekst s izvornim knjižicama.
-- `bez-objasnjenja.txt` navodi pitanja čije je objašnjenje bilo netočno ili nedovršeno, pa se ne prikazuje.
+- `bez-objasnjenja.txt` navodi pitanja čije je objašnjenje bilo netočno ili nedovršeno, pa se ne prikazuje. Zamjenjuje ga ono iz `objasnjenja/mat.tsv` ili `eng.tsv`.

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({ admin: vi.fn(), user: vi.fn(), tier: vi.fn() }))
-vi.mock('@/lib/billing/subscriptions', () => ({ getUserTier: mocks.tier }))
+vi.mock('@/lib/billing/subscriptions', () => ({ loadUserTier: mocks.tier }))
 vi.mock('@/lib/game-mode/server', () => ({ optionalGameAdmin: mocks.admin, requireGameUser: mocks.user }))
 vi.mock('@/lib/game-mode/migrate-legacy', () => ({ migrateLegacyCroatianProgress: async () => ({ migrated: false }) }))
 
@@ -67,7 +67,7 @@ describe('API runde', () => {
     const [question] = payload.manifest.questions
     const truth = getGameQuestion(question.id)!
     const response = await ask({ questionId: question.id, answerId: truth.correctAnswerId })
-    expect(await response.json()).toEqual({ correct: true, correctAnswerId: truth.correctAnswerId, explanation: truth.explanation })
+    expect(await response.json()).toEqual({ correct: true, correctAnswerId: truth.correctAnswerId, explanationAccess: 'full', explanation: truth.explanation })
     expect(response.headers.get('Cache-Control')).toBe('private, no-store')
     expect((await ask({ questionId: question.id, answerId: 'Z' })).status).toBe(400)
     expect((await ask({ questionId: 'pov:ncvvo:1999-I:1', answerId: 'A' })).status).toBe(400)
