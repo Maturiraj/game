@@ -1,5 +1,6 @@
 import type { FlightEngine, FlightEntity, FlightGate } from '@/lib/game-mode/flight-engine'
-import type { FlightTheme, SceneryKind, WavePalette } from '@/lib/game-mode/worlds'
+import type { FlightTheme, WavePalette } from '@/lib/game-mode/worlds'
+import { buildArt, horizonHeight } from './world-art'
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; age: number; size: number; color: string }
 type Prop = { side: number; z: number; index: number; scale: number }
@@ -22,104 +23,6 @@ function sprite(width: number, height: number, draw: (context: CanvasRenderingCo
   return canvas
 }
 
-function drawFighter(c: CanvasRenderingContext2D, theme: FlightTheme['craft']) {
-  c.translate(160, 120)
-  c.scale(4, 4)
-  const shade = c.createLinearGradient(-36, 0, 36, 0)
-  shade.addColorStop(0, theme.wing); shade.addColorStop(0.5, theme.body); shade.addColorStop(1, theme.wing)
-  // Krila
-  c.fillStyle = shade
-  c.beginPath(); c.moveTo(-37, 5); c.quadraticCurveTo(-38, -1, -30, -3); c.lineTo(-5, -9); c.lineTo(5, -9); c.lineTo(30, -3)
-  c.quadraticCurveTo(38, -1, 37, 5); c.lineTo(6, 6); c.lineTo(-6, 6); c.closePath(); c.fill()
-  c.fillStyle = 'rgba(10,14,28,.28)'
-  c.beginPath(); c.moveTo(-37, 5); c.lineTo(37, 5); c.lineTo(6, 6); c.lineTo(-6, 6); c.closePath(); c.fill()
-  // Prepoznatljive pruge bez državnih oznaka
-  c.fillStyle = theme.accent
-  for (const side of [-1, 1]) { c.beginPath(); c.moveTo(side * 23, -4.6); c.lineTo(side * 27, -3.7); c.lineTo(side * 27, 5); c.lineTo(side * 23, 5.2); c.closePath(); c.fill() }
-  // Rep
-  c.fillStyle = theme.wing
-  c.beginPath(); c.moveTo(-13, 23); c.lineTo(-3, 17); c.lineTo(3, 17); c.lineTo(13, 23); c.lineTo(12, 26); c.lineTo(-12, 26); c.closePath(); c.fill()
-  // Trup
-  const body = c.createLinearGradient(-6, 0, 6, 0)
-  body.addColorStop(0, theme.wing); body.addColorStop(0.42, '#ffffff'); body.addColorStop(1, theme.wing)
-  c.fillStyle = body
-  c.beginPath(); c.moveTo(0, -24); c.quadraticCurveTo(6.5, -20, 6, -4); c.quadraticCurveTo(5, 18, 1.8, 27); c.lineTo(-1.8, 27)
-  c.quadraticCurveTo(-5, 18, -6, -4); c.quadraticCurveTo(-6.5, -20, 0, -24); c.fill()
-  c.fillStyle = theme.accent
-  c.beginPath(); c.moveTo(0, -25); c.quadraticCurveTo(5, -22, 5.6, -17); c.lineTo(-5.6, -17); c.quadraticCurveTo(-5, -22, 0, -25); c.fill()
-  c.beginPath(); c.moveTo(0, 14); c.lineTo(1.7, 28); c.lineTo(-1.7, 28); c.closePath(); c.fill()
-  const glass = c.createLinearGradient(0, -10, 0, 4)
-  glass.addColorStop(0, '#9fd2ff'); glass.addColorStop(1, '#16294d')
-  c.fillStyle = glass
-  c.beginPath(); c.ellipse(0, -4, 3.3, 7, 0, 0, Math.PI * 2); c.fill()
-}
-
-function drawBalloon(c: CanvasRenderingContext2D) {
-  c.translate(100, 70)
-  c.strokeStyle = 'rgba(220,225,240,.55)'; c.lineWidth = 2
-  for (const x of [-26, 0, 26]) { c.beginPath(); c.moveTo(x, 38); c.lineTo(x * 0.25, 128); c.stroke() }
-  c.fillStyle = '#5c6479'
-  c.beginPath(); c.moveTo(-48, 0); c.lineTo(-82, -30); c.lineTo(-76, 26); c.closePath(); c.fill()
-  c.beginPath(); c.moveTo(48, 0); c.lineTo(82, -30); c.lineTo(76, 26); c.closePath(); c.fill()
-  const skin = c.createRadialGradient(-18, -22, 6, 0, 0, 70)
-  skin.addColorStop(0, '#eef1f8'); skin.addColorStop(0.55, '#a3abc0'); skin.addColorStop(1, '#5b6279')
-  c.fillStyle = skin
-  c.beginPath(); c.ellipse(0, 0, 62, 44, 0, 0, Math.PI * 2); c.fill()
-  c.strokeStyle = ORANGE; c.lineWidth = 4; c.stroke()
-  c.strokeStyle = 'rgba(40,46,66,.4)'; c.lineWidth = 2
-  c.beginPath(); c.ellipse(0, 0, 26, 44, 0, 0, Math.PI * 2); c.stroke()
-}
-
-function drawFlak(c: CanvasRenderingContext2D) {
-  c.translate(100, 100)
-  const puffs = [[-38, 8, 34], [36, 12, 36], [0, -34, 38], [-14, 36, 34], [20, 38, 30], [0, 2, 46]]
-  for (const [x, y, r] of puffs) {
-    const smoke = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 2, x, y, r)
-    smoke.addColorStop(0, '#77727e'); smoke.addColorStop(0.7, '#37333f'); smoke.addColorStop(1, 'rgba(40,36,48,0)')
-    c.fillStyle = smoke; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill()
-  }
-  const core = c.createRadialGradient(0, 0, 2, 0, 0, 40)
-  core.addColorStop(0, '#fff2c0'); core.addColorStop(0.35, '#ff9a3c'); core.addColorStop(1, 'rgba(255,107,43,0)')
-  c.fillStyle = core; c.beginPath(); c.arc(0, 0, 40, 0, Math.PI * 2); c.fill()
-}
-
-function drawStar(c: CanvasRenderingContext2D) {
-  c.translate(60, 60)
-  const halo = c.createRadialGradient(0, 0, 8, 0, 0, 58)
-  halo.addColorStop(0, 'rgba(245,200,66,.55)'); halo.addColorStop(1, 'rgba(245,200,66,0)')
-  c.fillStyle = halo; c.fillRect(-60, -60, 120, 120)
-  c.fillStyle = GOLD; c.strokeStyle = '#fff6d2'; c.lineWidth = 3; c.lineJoin = 'round'
-  c.beginPath()
-  for (let i = 0; i < 10; i += 1) {
-    const radius = i % 2 ? 13 : 30, angle = -Math.PI / 2 + i * Math.PI / 5
-    c.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius)
-  }
-  c.closePath(); c.fill(); c.stroke()
-}
-
-function drawScenery(c: CanvasRenderingContext2D, kind: SceneryKind) {
-  c.translate(60, 118)
-  if (kind === 'tree') {
-    c.fillStyle = '#0c1512'
-    for (const [y, w] of [[-14, 30], [-42, 24], [-66, 17]]) { c.beginPath(); c.moveTo(0, y - 38); c.lineTo(w, y); c.lineTo(-w, y); c.closePath(); c.fill() }
-    c.fillRect(-4, -16, 8, 16)
-    return
-  }
-  c.fillStyle = '#12131d'
-  if (kind === 'house') {
-    c.fillRect(-32, -38, 64, 38)
-    c.fillStyle = '#241a24'; c.beginPath(); c.moveTo(-40, -38); c.lineTo(0, -66); c.lineTo(40, -38); c.closePath(); c.fill()
-    c.fillStyle = '#f5c842'; c.fillRect(-18, -26, 11, 13); c.fillRect(8, -26, 11, 13)
-  } else if (kind === 'hangar') {
-    c.beginPath(); c.moveTo(-52, 0); c.lineTo(-52, -20); c.quadraticCurveTo(0, -74, 52, -20); c.lineTo(52, 0); c.closePath(); c.fill()
-    c.fillStyle = '#ff9a4a'; c.fillRect(-24, -22, 48, 22)
-    c.fillStyle = '#12131d'; c.fillRect(-2, -22, 4, 22)
-  } else {
-    c.fillRect(-7, -96, 14, 96); c.fillRect(-20, -110, 40, 22)
-    c.fillStyle = '#ffd98a'; c.fillRect(-15, -104, 30, 8)
-  }
-}
-
 export class FlightRenderer {
   private context: CanvasRenderingContext2D
   private width = 0
@@ -132,9 +35,7 @@ export class FlightRenderer {
   private slowFrames = 0
   private backdrops: Sprite[] = []
   private ridges: Array<[Sprite, Sprite]> = []
-  private craft: Sprite
-  private obstacles: Record<'balloon' | 'flak' | 'star', Sprite>
-  private scenery: Record<SceneryKind, Sprite>
+  private art: ReturnType<typeof buildArt>
   private props: Prop[] = []
   private particles: Particle[] = []
   private time = 0
@@ -151,12 +52,7 @@ export class FlightRenderer {
     const context = canvas.getContext('2d', { alpha: false })
     if (!context) throw new Error('Preglednik ne podržava crtanje igre.')
     this.context = context
-    this.craft = sprite(320, 240, (c) => drawFighter(c, theme.craft))
-    this.obstacles = { balloon: sprite(200, 200, drawBalloon), flak: sprite(200, 200, drawFlak), star: sprite(120, 120, drawStar) }
-    this.scenery = {
-      tree: sprite(120, 120, (c) => drawScenery(c, 'tree')), house: sprite(120, 120, (c) => drawScenery(c, 'house')),
-      hangar: sprite(120, 120, (c) => drawScenery(c, 'hangar')), tower: sprite(120, 120, (c) => drawScenery(c, 'tower')),
-    }
+    this.art = buildArt(theme)
     for (let index = 0; index < 16; index += 1) {
       this.props.push({ side: (index % 2 ? 1 : -1) * (1.75 + ((index * 37) % 10) / 7), z: index / 16, index, scale: 0.75 + ((index * 53) % 10) / 16 })
     }
@@ -175,7 +71,7 @@ export class FlightRenderer {
     this.canvas.width = Math.round(width * this.ratio)
     this.canvas.height = Math.round(height * this.ratio)
     this.backdrops = this.theme.waves.map((wave, index) => this.paintBackdrop(wave, this.theme.stars[index]))
-    this.ridges = this.theme.waves.map((wave) => [this.paintRidge(wave.ridges[0], 0.075, 3.1), this.paintRidge(wave.ridges[1], 0.05, 5.7)])
+    this.ridges = this.theme.waves.map((wave) => [this.paintRidge(wave.ridges[0], 0.085, 0), this.paintRidge(wave.ridges[1], 0.055, 1)])
   }
 
   setLabels(labels: string[]) { this.labels = labels; this.labelLayouts.clear() }
@@ -230,15 +126,12 @@ export class FlightRenderer {
     })
   }
 
-  private paintRidge(color: string, height: number, frequency: number) {
+  private paintRidge(color: string, height: number, layer: number) {
     const W = this.width + 80, H = this.height * height + 4
     return sprite(W, H, (c) => {
       c.fillStyle = color
       c.beginPath(); c.moveTo(0, H)
-      for (let x = 0; x <= W; x += 14) {
-        const u = x / W * Math.PI * frequency
-        c.lineTo(x, H - 4 - (0.5 + 0.28 * Math.sin(u * 1.7) + 0.22 * Math.sin(u * 4.3 + 1)) * (H - 4))
-      }
+      for (let x = 0; x <= W; x += 3) c.lineTo(x, H - 4 - horizonHeight(this.theme.horizon, x / W, layer) * (H - 4))
       c.lineTo(W, H); c.closePath(); c.fill()
     })
   }
@@ -303,14 +196,27 @@ export class FlightRenderer {
   }
 
   private drawGround(engine: FlightEngine, wave: WavePalette) {
-    const c = this.context, spacing = 0.09
+    const c = this.context, { ground } = this.theme, spacing = 0.09
     const offset = engine.scroll % (spacing * 2)
-    c.fillStyle = `rgb(${wave.stripe})`
+    c.fillStyle = `rgb(${wave.stripe})`; c.strokeStyle = `rgb(${wave.stripe})`
     for (let z = -offset + spacing * 12; z > -spacing * 2; z -= spacing * 2) {
       const far = this.project(z + spacing, 0), near = this.project(z, 0)
       if (far.t <= 0) continue
-      c.globalAlpha = 0.02 + 0.05 * Math.min(1, near.t)
-      c.fillRect(0, far.y, this.width, Math.max(1, near.y - far.y))
+      const strength = Math.min(1, near.t)
+      if (ground === 'fields') {
+        c.globalAlpha = 0.02 + 0.05 * strength
+        c.fillRect(0, far.y, this.width, Math.max(1, near.y - far.y))
+      } else if (ground === 'grid') {
+        c.globalAlpha = 0.1 + 0.22 * strength; c.lineWidth = 1 + strength
+        c.beginPath(); c.moveTo(0, near.y); c.lineTo(this.width, near.y); c.stroke()
+      } else {
+        // Voda ima kratke valove, a tok duge zavijene struje.
+        const amplitude = (ground === 'water' ? 5 : 11) * near.s, step = ground === 'water' ? 34 : 60
+        c.globalAlpha = 0.07 + 0.2 * strength; c.lineWidth = 1 + 2 * strength
+        c.beginPath()
+        for (let x = 0; x <= this.width + step; x += step) c.lineTo(x, near.y + Math.sin(x * (ground === 'water' ? 0.05 : 0.018) + z * 40 + this.time * 1.6) * amplitude)
+        c.stroke()
+      }
     }
     c.globalAlpha = 0.3
     c.strokeStyle = `rgb(${wave.stripe})`; c.lineWidth = 1.5
@@ -336,7 +242,7 @@ export class FlightRenderer {
       if (point.x < -120 || point.x > this.width + 120) continue
       const size = 150 * point.s * prop.scale
       c.globalAlpha = clamp(point.t * 5, 0, 1)
-      c.drawImage(this.scenery[kinds[prop.index % kinds.length]], point.x - size / 2, point.y + 26 * point.s - size, size, size)
+      c.drawImage(this.art.scenery.get(kinds[prop.index % kinds.length])!, point.x - size / 2, point.y + 26 * point.s - size, size, size * 124 / 120)
     }
     c.globalAlpha = 1
   }
@@ -346,9 +252,9 @@ export class FlightRenderer {
     const c = this.context, point = this.project(entity.z, this.offset(entity.lane))
     const base = Math.min(this.spread, 190)
     const pulse = 1 + Math.sin(this.time * 6 + entity.lane) * 0.05
-    const size = base * point.s * (entity.kind === 'star' ? 0.62 * pulse : entity.kind === 'flak' ? 1.05 * pulse : 1.12)
+    const size = base * point.s * (entity.kind === 'star' ? 0.62 * pulse : 1.08)
     c.globalAlpha = clamp((1 - entity.z) * 6, 0, 1) * (entity.z < 0 ? clamp(1 + entity.z * 5, 0, 1) : 1)
-    c.drawImage(this.obstacles[entity.kind], point.x - size / 2, point.y - size * 0.55, size, size)
+    c.drawImage(entity.kind === 'star' ? this.art.pickup : this.art.obstacles.get(entity.kind)!, point.x - size / 2, point.y - size * 0.55, size, size)
     c.globalAlpha = 1
   }
 
@@ -413,14 +319,20 @@ export class FlightRenderer {
     c.save(); c.translate(x, y); c.rotate(bank); c.scale(1 - Math.abs(bank) * 0.25, 1)
     // Mlaz iza letjelice prati brzinu.
     const trail = 20 + engine.speed * 70
-    c.fillStyle = 'rgba(255,170,90,.28)'
-    for (const side of [-0.33, 0.33]) { c.beginPath(); c.moveTo(side * size - 2, 6); c.lineTo(side * size + 2, 6); c.lineTo(side * size, 6 + trail); c.closePath(); c.fill() }
-    c.drawImage(this.craft, -size / 2, -size * 0.375, size, size * 0.75)
-    c.fillStyle = 'rgba(225,235,255,.22)'
-    c.beginPath(); c.ellipse(0, -size * 0.32, size * 0.17, size * 0.045, 0, 0, Math.PI * 2); c.fill()
-    c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 2
-    const blade = Math.cos(this.time * 47) * size * 0.17
-    c.beginPath(); c.moveTo(-blade, -size * 0.32); c.lineTo(blade, -size * 0.32); c.stroke()
+    const isPlane = this.theme.craft.kind === 'fighter'
+    c.fillStyle = 'rgba(255,190,120,.28)'
+    for (const side of isPlane ? [-0.33, 0.33] : [-0.07, 0.07]) {
+      const from = isPlane ? 6 : size * 0.3
+      c.beginPath(); c.moveTo(side * size - 2, from); c.lineTo(side * size + 2, from); c.lineTo(side * size, from + trail); c.closePath(); c.fill()
+    }
+    c.drawImage(this.art.craft, -size / 2, -size * 0.375, size, size * 0.75)
+    if (isPlane) {
+      c.fillStyle = 'rgba(225,235,255,.22)'
+      c.beginPath(); c.ellipse(0, -size * 0.32, size * 0.17, size * 0.045, 0, 0, Math.PI * 2); c.fill()
+      c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 2
+      const blade = Math.cos(this.time * 47) * size * 0.17
+      c.beginPath(); c.moveTo(-blade, -size * 0.32); c.lineTo(blade, -size * 0.32); c.stroke()
+    }
     c.restore(); c.globalAlpha = 1
   }
 
