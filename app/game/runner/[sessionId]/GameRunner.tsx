@@ -6,6 +6,7 @@ import { answerPoints, markRepeats, remainingQuestionIds, updateMistakes, waveFo
 import type { AnswerVerdict, PublicGameQuestion } from '@/lib/game-mode/types'
 import { getWorldForSubject, WORLD_BRIEFING } from '@/lib/game-mode/worlds'
 import { trackEvent } from '@/lib/analytics/tracker'
+import MathText from '../../MathText'
 import FlightStage from './FlightStage'
 
 /** Ispod ovog praga koncept se ne naziva jakim. */
@@ -18,6 +19,7 @@ function Feedback({ question, verdict, isLast, stage, onNext }: { question: Publ
   const nextRef = useRef<HTMLButtonElement>(null)
   const { correct } = verdict
   const { source } = question
+  const math = question.subjectId === 'mat'
   useEffect(() => { if (stage) nextRef.current?.focus({ preventScroll: true }) }, [stage])
   async function report() {
     try {
@@ -27,8 +29,8 @@ function Feedback({ question, verdict, isLast, stage, onNext }: { question: Publ
   }
   return <div className={`gm-feedback ${stage ? 'gm-feedback-stage' : ''} ${correct ? 'is-correct' : 'is-wrong'}`} role="status">
     <strong>{correct ? '✓ Točno' : '✕ Netočno'}</strong>
-    {!correct && <p className="gm-right-answer">Točan odgovor: <b>{question.answers.find((answer) => answer.id === verdict.correctAnswerId)?.text}</b></p>}
-    {verdict.explanation && <p>{verdict.explanation}</p>}
+    {!correct && <p className="gm-right-answer">Točan odgovor: <b><MathText math={math} text={question.answers.find((answer) => answer.id === verdict.correctAnswerId)?.text ?? ''} /></b></p>}
+    {verdict.explanation && <p className="gm-explain"><MathText math={math} text={verdict.explanation} /></p>}
     <p className="gm-source">{source.examLabel}{source.year ? ` · ${source.year}.` : ''}</p>
     <button ref={nextRef} type="button" className="gm-primary" onClick={onNext}>{isLast ? 'Završi' : 'Dalje'}</button>
     <button type="button" className="gm-report" onClick={report} disabled={reported}>{reported ? 'Prijavljeno, hvala' : 'Prijavi pitanje'}</button>
@@ -81,6 +83,7 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
   const manifest = stored?.manifest
   const world = getWorldForSubject(manifest?.subjectId ?? 'hrv')!
   const isPost = phase === 'post_check'
+  const math = world.subjectId === 'mat'
   const reduced = Boolean(manifest?.accessibility.reducedMotion || manifest?.accessibility.semanticMode || manifest?.experimentVariant === 'control')
   const flight = reduced ? null : world.flight
 
@@ -198,7 +201,7 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
     const wrongIds = new Set(result?.verifiedAttempts?.filter((attempt: any) => !attempt.correct && !attempt.repeat).map((attempt: any) => attempt.questionId) ?? [])
     const wrongQuestions = [...manifest.questions, ...manifest.postCheck].filter((item) => wrongIds.has(item.id)).map((item) => ({ ...item, ...(result.verifiedAttempts.find((attempt: any) => attempt.questionId === item.id) as AnswerVerdict) }))
     const conceptLabel = (value: string) => world.conceptLabels[value] ?? value.replace(/^[a-z]+\./, '').replaceAll('_', ' ')
-    return <main className="gm-shell"><section className="gm-panel gm-results"><p className="gm-eyebrow">RUNDA ZAVRŠENA</p><h1>{runner.filter((item: any) => item.correct).length}/{runner.length} točno</h1>{post.length > 0 && <p>Kratka provjera: {post.filter((item: any) => item.correct).length}/{post.length}</p>}{record && <p className="gm-final-score"><strong>{score}</strong> bodova leta{record.isRecord ? ' · novi rekord' : ` · rekord ${record.best}`}</p>}{mastery.length > 1 && weak.length > 0 && <><h2>Najslabiji koncepti</h2><div className="gm-mastery">{weak.map((item: any) => <div key={item.conceptId}><span>{conceptLabel(item.conceptId)}</span><strong>{Math.round(item.mastery * 100)}%</strong></div>)}</div></>}{mastery.length > 1 && strong.length > 0 && <><h2>Najjači koncepti</h2><div className="gm-mastery">{strong.map((item: any) => <div key={item.conceptId}><span>{conceptLabel(item.conceptId)}</span><strong>{Math.round(item.mastery * 100)}%</strong></div>)}</div></>}{wrongQuestions.length > 0 && <div className="gm-wrong-list"><h2>Ponovi pogrešna pitanja</h2>{wrongQuestions.map((item) => <article key={item.id}><strong>{item.prompt}</strong><p>Točno: <b>{item.answers.find((answer) => answer.id === item.correctAnswerId)?.text}</b>{item.explanation ? `. ${item.explanation}` : ''}</p>{item.chapterSlug && <a href={`/skripte/hrv/${item.chapterSlug}`}>Otvori povezanu skriptu</a>}</article>)}</div>}{result?.nextBestAction && (world.subjectId === 'hrv' || wrongQuestions.length > 0) && <a className="gm-primary" href={result.nextBestAction.href}>{result.nextBestAction.label}</a>}<a className="gm-secondary" href={`/game?world=${world.id}`}>Odigraj novu rundu</a></section></main>
+    return <main className="gm-shell"><section className="gm-panel gm-results"><p className="gm-eyebrow">RUNDA ZAVRŠENA</p><h1>{runner.filter((item: any) => item.correct).length}/{runner.length} točno</h1>{post.length > 0 && <p>Kratka provjera: {post.filter((item: any) => item.correct).length}/{post.length}</p>}{record && <p className="gm-final-score"><strong>{score}</strong> bodova leta{record.isRecord ? ' · novi rekord' : ` · rekord ${record.best}`}</p>}{mastery.length > 1 && weak.length > 0 && <><h2>Najslabiji koncepti</h2><div className="gm-mastery">{weak.map((item: any) => <div key={item.conceptId}><span>{conceptLabel(item.conceptId)}</span><strong>{Math.round(item.mastery * 100)}%</strong></div>)}</div></>}{mastery.length > 1 && strong.length > 0 && <><h2>Najjači koncepti</h2><div className="gm-mastery">{strong.map((item: any) => <div key={item.conceptId}><span>{conceptLabel(item.conceptId)}</span><strong>{Math.round(item.mastery * 100)}%</strong></div>)}</div></>}{wrongQuestions.length > 0 && <div className="gm-wrong-list"><h2>Ponovi pogrešna pitanja</h2>{wrongQuestions.map((item) => <article key={item.id}><strong><MathText math={math} text={item.prompt} /></strong><p>Točno: <b><MathText math={math} text={item.answers.find((answer) => answer.id === item.correctAnswerId)?.text ?? ''} /></b></p>{item.explanation && <p className="gm-explain"><MathText math={math} text={item.explanation} /></p>}{item.chapterSlug && <a href={`/skripte/hrv/${item.chapterSlug}`}>Otvori povezanu skriptu</a>}</article>)}</div>}{result?.nextBestAction && (world.subjectId === 'hrv' || wrongQuestions.length > 0) && <a className="gm-primary" href={result.nextBestAction.href}>{result.nextBestAction.label}</a>}<a className="gm-secondary" href={`/game?world=${world.id}`}>Odigraj novu rundu</a></section></main>
   }
 
   if (!question) return <main className="gm-shell"><section className="gm-panel"><p className="gm-error" role="alert">Runda se ne može nastaviti.</p><a className="gm-primary" href="/game">Nova runda</a></section></main>
@@ -217,8 +220,8 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
     <header className="gm-runner-head"><a href={`/game?world=${world.id}`} aria-label="Izađi iz runde">× Izađi</a><span>{isPost ? `Provjera ${postIndex + 1}/${manifest.postCheck.length}` : progress}</span><span>{isPost ? 'Bez leta' : isReturn ? 'Vraćeno pitanje' : world.title}</span></header>
     <section className="gm-question is-flat" aria-live="polite">
       {isPost && <p className="gm-eyebrow">KRATKA PROVJERA</p>}
-      <h1>{question.prompt}</h1>
-      <div className="gm-answers">{question.answers.map((answer, answerIndex) => <button key={answer.id} disabled={Boolean(locked)} className={showFeedback && answer.id === verdict.correctAnswerId ? 'is-correct' : showFeedback && locked === answer.id ? 'is-wrong' : locked === answer.id ? 'is-locked' : ''} onClick={() => choose(answer.id)}><kbd>{answerIndex + 1}</kbd><span>{answer.text}</span></button>)}</div>
+      <h1><MathText math={math} text={question.prompt} /></h1>
+      <div className="gm-answers">{question.answers.map((answer, answerIndex) => <button key={answer.id} disabled={Boolean(locked)} className={showFeedback && answer.id === verdict.correctAnswerId ? 'is-correct' : showFeedback && locked === answer.id ? 'is-wrong' : locked === answer.id ? 'is-locked' : ''} onClick={() => choose(answer.id)}><kbd>{answerIndex + 1}</kbd><span><MathText math={math} text={answer.text} /></span></button>)}</div>
       {showFeedback && <Feedback key={attempts.length} question={question} verdict={verdict} isLast={isLast} onNext={next} />}
       {problem}
     </section>

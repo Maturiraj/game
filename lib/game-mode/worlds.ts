@@ -65,10 +65,10 @@ const flightFor = (color: Rgb): FlightTheme => ({
   stars: [true, true, false],
 })
 
-const world = (subjectId: GameSubjectId, subjectName: string, title: string, id: string, color: Rgb): GameWorld => ({
+const world = (subjectId: GameSubjectId, subjectName: string, title: string, id: string, color: Rgb, conceptLabels: Record<string, string> = {}): GameWorld => ({
   id, subjectId, subjectName, title,
   recipes: ['quick_review', 'mistake_review'],
-  conceptLabels: {},
+  conceptLabels,
   flight: flightFor(color),
   nextActivity: { type: 'game', label: 'Ponovi pogreške', href: `/game?world=${id}&recipe=mistake_review` },
 })
@@ -81,6 +81,11 @@ export const GAME_WORLDS: GameWorld[] = [
     recipes: ['quick_review', 'mistake_review', 'chapter_boost'],
     nextActivity: { type: 'discere', label: 'Nastavi klasično vježbanje', href: '/discere/hrvatski/simulator' },
   },
+  world('mat', 'Matematika', 'Orbitalna misija', 'orbitalna-misija', [129, 140, 248], {
+    'mat.brojevi': 'Brojevi i postotci', 'mat.algebra': 'Algebarski izrazi', 'mat.funkcije': 'Funkcije', 'mat.eksplog': 'Eksponencijalne i logaritamske',
+    'mat.trigonometrija': 'Trigonometrija', 'mat.geometrija': 'Geometrija', 'mat.analiticka': 'Analitička geometrija i vektori', 'mat.ostalo': 'Nizovi, statistika i ostalo',
+  }),
+  world('eng', 'Engleski', 'Transatlantik', 'transatlantik', [192, 132, 252], { 'eng.rjecnik': 'Rječnik i gramatika u rečenici', 'eng.uporaba': 'Uporaba jezika' }),
   world('geo', 'Geografija', 'Oceanska ruta', 'oceanska-ruta', [60, 180, 200]),
   world('bio', 'Biologija', 'Misija krvotok', 'misija-krvotok', [225, 70, 90]),
   world('kem', 'Kemija', 'Reaktor', 'reaktor', [90, 210, 130]),

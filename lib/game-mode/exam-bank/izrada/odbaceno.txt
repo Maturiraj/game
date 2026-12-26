@@ -103,3 +103,93 @@ vje 2023-I 2 # bliski duplikat novijega pitanja
 bio 2022-II 14 # bliski duplikat novijega pitanja
 psi 2019-I 5 # bliski duplikat novijega pitanja
 bio 2020-I 37 # bliski duplikat novijega pitanja
+mat 2024-II-A 2 # KEY: 3√3 − √12 + √27 = 4√3 = (1/2)√M daje M = 192, čega nema među opcijama; ključ 12 vrijedi za √3 − √12 + √27 = √M
+mat 2017-I-B 6 # KEY: točan je [-5, 1/2⟩ (treća opcija), a označena je ⟨-5, 1/2)
+mat 2013-II-A 2 # KEY: (A + B) : C · D slijeva nadesno jednako je (A + B)·D/C, dvije točne opcije
+mat 2013-II-B 4 # KEY: k=2(m+3p) i k=2m+6p isti su izraz, dvije točne opcije
+mat 2021-II-B 5 # TXT: izgubljena apsolutna vrijednost u nazivniku; kako piše rezultat je −5, a ključ 5 vrijedi za ||k| − 2|
+mat 2023-II-B 1 # TXT: opcija "2/3 je racionalni broj (pod korijenom)" treba biti √(2/3); kako piše i ona je točna
+mat 2021-II-B 8 # TXT: "πšu" umjesto "pišu" (značenje jasno); objašnjenje zamjenjuje broj učenika i učenica
+mat 2022-II-A 20 # TXT: oštećena zagrada "lim(n→∞⟩" (značenje jasno)
+mat 2014-II-A 11 # TXT: opcije bez zagrada; ključ treba biti (4a − 3)/(2 − 2a), a piše 4a − 3/2 − 2a
+mat 2013-I-B 2 # TXT: M = −32 treba biti −3² (izgubljen eksponent)
+mat 2013-I-B 9 # TXT: ključ z=ht−ms/h treba biti (ht − ms)/h; kako piše nije točan
+mat 2013-II-B 9 # TXT: izgubljen korijen, −13 i −53 trebaju biti √13 i √53; udaljenost ne može biti negativna
+mat 2013-II-B 13 # TXT: "miješa nog" umjesto "miješanog" (značenje jasno)
+mat 2012-II-A 7 # TXT: opcije 10(x + 3)/x(x − 3) i 2(x − 3)/5x(x + 3) bez zagrada u nazivniku
+mat 2012-Z-B 2 # TXT: eksponent 1,5 zapisan kao ¹·⁵, čita se kao 1 puta 5
+mat 2010-I-B 5 # TXT: ključ 9a²+6a+1/9 treba biti (9a²+6a+1)/9; kako piše nije točan
+mat 2010-I-B 14 # TXT: opcije bez zagrada, 1/x+2 treba biti 1/(x+2)
+mat 2010-II-B 14 # TXT: 1/2a i 1/2b trebaju biti 1/(2a) i 1/(2b); i objašnjenje ne odgovara zadatku
+mat 2010-Z-B 10 # TXT: ključ y/y−1 treba biti y/(y−1), isto i y/y−x
+eng 2025-II-A 25 # AMB: "completed" (past simple) is also correct with "by the age of 12"
+eng 2025-II-A 27 # AMB: sentence-initial linker without the previous sentence; "Therefore"/"Thus" also fit
+eng 2024-I-A 29 # AMB: "would cause" equally acceptable as "might cause"
+eng 2024-I-A 32 # AMB: "more" (and "high") also fit; reason for less pressure is not in the sentence
+eng 2024-II-A 25 # AMB: "are seen to undergo" also grammatical and sensible
+eng 2024-II-A 28 # TXT: the if-clause is never completed; "however" also tempting
+eng 2024-II-A 31 # TXT: only an if-clause, main clause missing
+eng 2023-I-A 29 # AMB: "restricted" and "reviewed" also fit stories that were too cruel
+eng 2023-II-A 25 # AMB: "must be moving" (deduction) also possible
+eng 2023-II-A 29 # TXT: fragment, no main verb ("The only option for those who...")
+eng 2022-I-A 31 # TXT: truncated, "not only" has no "but also" part
+eng 2022-II-A 26 # AMB: "too busy to promote" is fully correct with the opposite meaning
+eng 2022-II-A 31 # TXT: fragment, noun phrase with relative clause and no main verb
+eng 2021-I-A 28 # AMB: no past marker; "will", "should", "must" also fit
+eng 2021-I-A 29 # AMB: "sent back into a raging blizzard" also correct
+eng 2021-I-A 30 # AMB: "asked why he was out so long" also acceptable
+eng 2021-I-A 32 # AMB: "came forward with the idea" also correct
+eng 2021-II-A 29 # TXT: subject missing, should be "Until he set up the business, he ____ in tech"
+eng 2020-I-A 27 # AMB: linker depends on previous sentence; "However", "For instance", "Therefore" also fit
+eng 2020-I-A 28 # AMB: "recruited" and "have recruited" also acceptable with "in the past two years"
+eng 2020-II-A 30 # AMB: "dropped to more than 1.5 million" also possible without earlier figures
+eng 2019-II-A 25 # AMB: "on a day by day basis" is also an established phrase
+eng 2019-II-A 29 # TXT: option "be asked" appears twice; explanation also cites "BE ASKED" as the answer
+eng 2018-I-A 27 # AMB: "in this century only" also acceptable
+eng 2018-II-A 25 # AMB: "will be reshaping" also grammatical; modal depended on wider text
+eng 2018-II-A 27 # TXT: fragment, name plus apposition with no verb
+eng 2018-II-A 30 # TXT: fragment, "Among the questions used to identify..." has no main clause
+eng 2017-II-A 26 # AMB: "see over the sea to West Wales" also acceptable
+eng 2016-I-A 26 # AMB: "impacts" also acceptable, and "It" has no antecedent
+eng 2016-I-A 32 # AMB: linker depends on previous sentence; "However"/"Moreover" also fit
+eng 2016-I-B 24 # AMB: "spend a lot of money in getting" is also grammatical
+eng 2016-II-A 29 # AMB: "enhancement" also fits
+eng 2016-II-A 30 # TXT: fragment, main clause missing after the which-clause; "holds" also possible
+eng 2016-II-A 32 # AMB: "gave it the present name" also acceptable
+eng 2016-II-B 24 # AMB: "them" has no antecedent; "buy" and "choose" fit equally
+eng 2015-I-A 25 # AMB: "few of which" also grammatical and sensible
+eng 2015-II-A 28 # TXT: fragment, "Learning to respect..." has no main verb
+eng 2015-II-B 21 # TXT: gap stands after the end of the sentence, the following sentence is missing
+eng 2015-II-B 25 # AMB: "surprised when the Swiss eat" also acceptable
+eng 2014-I-A 27 # AMB: "One main influence" and "A main influence" also correct
+eng 2013-I-A 25 # AMB: "One important secret to success" also correct
+eng 2013-II-A 27 # TXT: only a when-clause, main clause missing; "a conclusion"/"a stop" also possible
+eng 2013-II-A 28 # AMB: linker depends on previous sentence; "Furthermore", "Similarly", "On the other hand" also fit
+eng 2012-I-A 26 # AMB: "The most famous lighthouse still is..." also correct
+eng 2012-I-A 32 # AMB: "located by popular tourist resorts" also acceptable
+eng 2012-II-A 27 # AMB: "was found" and "used to be found" also correct
+eng 2012-II-A 29 # AMB: "could", "might", "would" also fit
+eng 2012-II-A 30 # TXT: fragment starting with a relative "who", antecedent and main clause missing
+eng 2012-II-B 22 # AMB: "has become more and more popular" also correct
+eng 2012-Z-A 26 # AMB: "its effectiveness is decreasing" is fully correct
+eng 2011-II-B 24 # AMB: "he'll have/get a good friend" also grammatical and sensible
+eng 2011-Z-A 25 # AMB: "would earn" also acceptable
+eng 2011-Z-A 26 # AMB: "find a good career/profession" also acceptable
+eng 2011-Z-A 27 # AMB: linker depends on previous sentence; "For this reason", "All in all", "In this way" also fit
+eng 2010-I-A 26 # AMB: "changed my occupation" also correct
+eng 2010-I-A 31 # AMB: "very different habits from mine" also correct
+eng 2010-II-A 25 # AMB: "conserve animals in their natural habitat" equally correct; the explanation itself defers to the key
+eng 2010-II-A 27 # AMB: "could" (and "might") fly off also fit
+eng 2010-II-A 28 # AMB: "a hotel where sewage killed the coral reef" also grammatical and sensible
+eng 2010-II-A 29 # AMB: linker depends on previous sentence; "therefore"/"furthermore" also fit
+eng 2010-II-B 22 # AMB: "popular walk, so you will not be sorry" also sensible
+eng 2010-II-B 23 # AMB: "difficult" also fits
+eng 2010-Z-A 25 # AMB: "gained a degree" is also a standard collocation
+eng 2010-Z-B 21 # AMB: "find out about the job" equally natural; explanation wrongly rejects it
+mat 2012-II-B 1 # TXT: dvojni razlomak bez crte
+mat 2011-II-B 2 # TXT: dvojni razlomak bez crte
+mat 2023-II-A 22 # TXT: moguće oštećen razlomak u odgovoru
+mat 2024-I-A 24 # odgovori nisu doslovno iz izvornika
+mat 2024-I-B 2 # odgovori nisu doslovno iz izvornika
+mat 2017-II-B 6 # odgovori nisu doslovno iz izvornika
+eng 2023-II-A 26 # KEY: razlikuje se od službenoga ključa (B)

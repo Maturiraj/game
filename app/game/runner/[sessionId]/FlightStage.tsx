@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, 
 import { FlightEngine, type FlightEvent, type Lane } from '@/lib/game-mode/flight-engine'
 import type { AnswerVerdict, PublicGameQuestion } from '@/lib/game-mode/types'
 import type { FlightTheme } from '@/lib/game-mode/worlds'
+import MathText from '../../MathText'
 import { FlightRenderer } from './flight-renderer'
 import { GameSound, readSoundPreference } from './game-sound'
 
@@ -58,6 +59,7 @@ export default function FlightStage(props: Props) {
   const [failed, setFailed] = useState(false)
   const lockedLane = question.answers.findIndex((answer) => answer.id === locked)
   const correctLane = question.answers.findIndex((answer) => answer.id === verdict?.correctAnswerId)
+  const math = question.subjectId === 'mat'
   const laneCount = question.answers.length
 
   useEffect(() => {
@@ -138,7 +140,7 @@ export default function FlightStage(props: Props) {
   }, [phase, wave, question.id, laneCount])
 
   useEffect(() => {
-    rendererRef.current?.setLabels(question.answers.map((answer) => answer.text))
+    rendererRef.current?.setLabels(question.subjectId === 'mat' ? [] : question.answers.map((answer) => answer.text))
   }, [question])
 
   useEffect(() => {
@@ -238,7 +240,7 @@ export default function FlightStage(props: Props) {
       </header>
 
       {showsAnswers
-        ? <section className="gm-ask" aria-live="polite">{isReturn && <p className="gm-return">Vraćeno pitanje</p>}<h1 id="gm-prompt">{question.prompt}</h1></section>
+        ? <section className="gm-ask" aria-live="polite">{isReturn && <p className="gm-return">Vraćeno pitanje</p>}<h1 id="gm-prompt"><MathText math={math} text={question.prompt} /></h1></section>
         : hint && <p className="gm-ask gm-ask-hint" role="status">{hint}</p>}
 
       <p className="gm-stage-notice" role="status">{notice}</p>
@@ -250,7 +252,7 @@ export default function FlightStage(props: Props) {
           {showsAnswers
             ? question.answers.map((answer, index) => {
               const state = settled && index === correctLane ? 'is-correct' : settled && index === lockedLane ? 'is-wrong' : index === (locked ? lockedLane : lane) ? 'is-active' : ''
-              return <button key={answer.id} type="button" className={`gm-lane ${state}`} disabled={!picking} aria-pressed={picking ? index === lane : undefined} onClick={() => steer(index)}><kbd>{index + 1}</kbd><span>{answer.text}</span></button>
+              return <button key={answer.id} type="button" className={`gm-lane ${state}`} disabled={!picking} aria-pressed={picking ? index === lane : undefined} onClick={() => steer(index)}><kbd>{index + 1}</kbd><span><MathText math={math} text={answer.text} /></span></button>
             })
             : ([-1, 1] as const).map((direction) => <button key={direction} type="button" className="gm-lane" aria-label={direction < 0 ? 'Ulijevo' : 'Udesno'} onClick={() => steer((lane ?? 0) + direction)}><span aria-hidden="true">{direction < 0 ? '◀' : '▶'}</span></button>)}
         </div>

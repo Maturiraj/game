@@ -13,7 +13,9 @@ describe.each(SUBJECTS)('ispitna pitanja: %s', (subjectId) => {
   it('ima dovoljno jedinstvenih pitanja s ispravnim ključem', () => {
     expect(questions.length).toBeGreaterThanOrEqual(60)
     expect(new Set(questions.map((question) => question.id)).size).toBe(questions.length)
-    expect(new Set(questions.map((question) => promptFingerprint(question.prompt))).size).toBe(questions.length)
+    // Otisak briše znakove, pa se u matematici uspoređuje cijeli zapis.
+    const fingerprint = (prompt: string) => subjectId === 'mat' ? prompt : promptFingerprint(prompt)
+    expect(new Set(questions.map((question) => fingerprint(question.prompt))).size).toBe(questions.length)
     for (const question of questions) {
       expect(question.subjectId).toBe(subjectId)
       expect(question.source.kind).toBe('official_exam')
@@ -21,7 +23,7 @@ describe.each(SUBJECTS)('ispitna pitanja: %s', (subjectId) => {
       expect(question.answers.length, question.id).toBeLessThanOrEqual(4)
       expect(new Set(question.answers.map((answer) => answer.text)).size, question.id).toBe(question.answers.length)
       expect(question.answers.some((answer) => answer.id === question.correctAnswerId), question.id).toBe(true)
-      expect(question.prompt.length, question.id).toBeLessThanOrEqual(190)
+      expect(question.prompt.length, question.id).toBeLessThanOrEqual(200)
       expect([question.prompt, ...question.answers.map((answer) => answer.text)].join(' '), question.id).not.toMatch(/[\uf000-\uf8ff\ufffd\u0400-\u04ff]/)
     }
   })

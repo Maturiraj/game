@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { promptFingerprint } from './hrv-registry'
+import { promptFingerprint as textFingerprint } from './hrv-registry'
 import { getLaunchQuestions } from './registry'
 import { isAboutSuffering } from './sensitive'
 import { hashSeed, shuffledCopy } from './seeded'
@@ -24,6 +24,11 @@ export type CreateGameSessionInput = {
   accessibility?: GameAccessibility
   seed?: number
   questionCount?: number
+}
+
+/** Otisak teksta briše znakove, pa bi u matematici izjednačio različite zadatke. */
+function promptFingerprint(prompt: string) {
+  return /[=√^\[²³]/.test(prompt) ? prompt.replace(/\s+/g, '') : textFingerprint(prompt)
 }
 
 function matchesConcept(question: GameQuestion, concepts: string[]) {
