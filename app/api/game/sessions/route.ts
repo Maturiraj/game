@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isGameModeEnabled } from '@/lib/config/featureFlags'
-import { getUserTier } from '@/lib/billing/subscriptions'
 import { describeLimit, firstRoundToday } from '@/lib/game-mode/daily-limit'
+import { gamePlan } from '@/lib/game-mode/plan'
 import { buildGameManifest } from '@/lib/game-mode/session'
 import { getWorldForSubject } from '@/lib/game-mode/worlds'
 import { signGameManifest } from '@/lib/game-mode/signing'
@@ -28,7 +28,11 @@ export async function POST(request: Request) {
     }
     // Besplatan račun ima jednu rundu dnevno, ukupno za sve predmete.
     const admin = optionalGameAdmin()
-    const limited = admin !== null && await getUserTier(user.id) === 'free'
+    const plan = admin ? await gamePlan(user.id) : 'paid'
+    if (plan === 'unknown') {
+      return NextResponse.json({ error: 'Tvoj plan trenutačno ne možemo provjeriti. Pokušaj ponovno za nekoliko trenutaka.', code: 'TIER_UNAVAILABLE' }, { status: 503, headers: { ...PRIVATE, 'Retry-After': '5' } })
+    }
+    const limited = plan === 'free'
     if (admin && limited) {
       const used = await firstRoundToday(admin, user.id)
       if (used) return NextResponse.json(describeLimit(used), { status: 403, headers: PRIVATE })

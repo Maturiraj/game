@@ -23,6 +23,8 @@ BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 banka.py
 
 Objašnjenja u `izrada/objasnjenja/<predmet>.tsv` (`rok broj`, tabulator, tekst) napisana su za igru i nisu službena. Izradio ih je AI, a drugi ih je neovisno pregledao. Nastavnik ih nije pregledao. `banka.py` ih upisuje u banku.
 
+Tekst objašnjenja poslužitelj šalje samo uz Standard i Pro (`../plan.ts`).
+
 Objašnjenje se ispravlja u `.tsv` datoteci pa se banka ponovno složi. Odgovori se u igri miješaju, pa objašnjenje ne smije upućivati na njihovo slovo.
 
 ## Matematika i engleski

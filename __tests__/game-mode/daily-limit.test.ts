@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({ admin: vi.fn(), user: vi.fn(), tier: vi.fn() }))
 vi.mock('@/lib/game-mode/server', () => ({ optionalGameAdmin: mocks.admin, requireGameUser: mocks.user }))
-vi.mock('@/lib/billing/subscriptions', () => ({ getUserTier: mocks.tier }))
+vi.mock('@/lib/billing/subscriptions', () => ({ loadUserTier: mocks.tier }))
 
 import { POST as create } from '@/app/api/game/sessions/route'
 import { zagrebDay } from '@/lib/game-mode/daily-limit'
@@ -74,6 +74,8 @@ describe('jedna besplatna runda dnevno', () => {
     expect(second.body.nextRoundAt).toBe(zagrebDay().end.toISOString())
     expect(second.body.active.manifest.id).toBe(first.body.manifest.id)
     expect(second.body.active.attempts).toMatchObject([{ questionId: question.id, answerId: 'A', mode: 'runner', verdict: { correctAnswerId: getGameQuestion(question.id)!.correctAnswerId } }])
+    expect(second.body.active.attempts[0].verdict).toMatchObject({ explanationAccess: 'locked' })
+    expect(JSON.stringify(second.body)).not.toContain(JSON.stringify(getGameQuestion(question.id)!.explanation))
     // Rješenja neodgovorenih pitanja ostaju na poslužitelju.
     expect(JSON.stringify(second.body.active.manifest)).not.toMatch(/correctAnswerId|explanation/)
     expect(rows).toHaveLength(1)
@@ -100,6 +102,14 @@ describe('jedna besplatna runda dnevno', () => {
   it.each(['starter', 'pro'])('%s igra bez ograničenja', async (tier) => {
     mocks.tier.mockResolvedValue(tier)
     expect([(await start()).status, (await start()).status, (await start()).status]).toEqual([201, 201, 201])
+  })
+
+  it('kad se plan ne može provjeriti, traži novi pokušaj umjesto da nudi kupnju', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.tier.mockRejectedValue(Object.assign(new Error('subscriptions'), { code: 'TIER_UNAVAILABLE', knownTier: 'free' }))
+    const { status, body } = await start()
+    expect([status, body.code]).toEqual([503, 'TIER_UNAVAILABLE'])
+    expect(rows).toHaveLength(0)
   })
 
   it('bez prijave nema igranja', async () => {

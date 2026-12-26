@@ -13,7 +13,7 @@
 .gm-rules{list-style:none;padding:0;margin:24px 0;display:grid;gap:10px;text-align:left}.gm-rules li{padding:12px 16px;border-radius:12px;background:#1b1826;color:#c8c8d4;line-height:1.5}.gm-rules b{color:#fff;margin-right:6px}
 .gm-final-score{color:var(--gm-gold)}.gm-final-score strong{font-size:22px}
 .gm-answers button.is-correct{border-color:var(--gm-good);background:#17301f}.gm-answers button.is-wrong{border-color:var(--gm-bad);background:#351a1c}
-.gm-question.is-flat{margin-top:28px}.gm-right-answer b{color:var(--gm-good)}.gm-source a{color:#c9c7d4}
+.gm-question.is-flat{margin-top:28px}.gm-right-answer b{color:var(--gm-good)}.gm-source a{color:#c9c7d4}.gm-explain-note{color:#c9c7d4;font-size:15px}.gm-explain-note a{color:var(--gm-gold)}
 .gm-offer{margin-top:28px;padding:22px;border-radius:18px;background:#1b1826;border:1px solid #393445}.gm-offer h2{margin:0 0 6px;font-size:22px}.gm-offer p{margin:0 0 16px;color:#c8c8d4}.gm-offer .gm-secondary{margin:0}
 .gm-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .15em}.gm-frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}.gm-frac>span:last-child{padding:.08em .2em 0}.gm-stage sup,.gm-stage sub,.gm-runner sup,.gm-runner sub,.gm-panel sup,.gm-panel sub{font-size:.72em;line-height:0}.gm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}.gm-explain{white-space:pre-line}
 /* Letna scena */

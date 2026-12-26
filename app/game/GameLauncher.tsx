@@ -100,7 +100,7 @@ export default function GameLauncher({ worldId, initialRecipe, chapterSlug }: { 
     <h1>{limit.active ? 'Današnja runda te čeka' : 'Za danas je gotovo'}</h1>
     <p className="gm-lead">Besplatan račun ima jednu rundu dnevno. Nova stiže u ponoć, {untilText(limit.nextRoundAt)}.</p>
     {limit.active && <button type="button" className="gm-primary" onClick={() => resume(limit.active!)}>Nastavi rundu: {getWorldForSubject(limit.active.manifest.subjectId)?.subjectName}</button>}
-    <div className="gm-offer"><h2>Igraj bez ograničenja</h2><p>Standard i Pro imaju neograničen broj rundi u svim predmetima.</p><a className={limit.active ? 'gm-secondary' : 'gm-primary'} href="/pretplata">Pogledaj Standard</a></div>
+    <div className="gm-offer"><h2>Igraj bez ograničenja</h2><p>Standard i Pro imaju neograničen broj rundi u svim predmetima i objašnjenje uz svaki odgovor.</p><a className={limit.active ? 'gm-secondary' : 'gm-primary'} href="/pretplata">Pogledaj Standard</a></div>
     {error && <p className="gm-error" role="alert">{error}</p>}
   </section></main>
 
