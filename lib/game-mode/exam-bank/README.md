@@ -36,4 +36,4 @@ BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 uredeni.py
 
 - Engleski uzima samo rečenice u kojima je jedan odgovor jednoznačan i bez cijelog teksta.
 - `kljuc2.py` uspoređuje ključeve sa službenima, a `vjerno.py` tekst s izvornim knjižicama.
-- `bez-objasnjenja.txt` navodi pitanja čije je objašnjenje bilo netočno ili nedovršeno, pa se ne prikazuje.
+- `bez-objasnjenja.txt` navodi pitanja čije je objašnjenje bilo netočno ili nedovršeno, pa se ne prikazuje. Zamjenjuje ga ono iz `objasnjenja/mat.tsv` ili `eng.tsv`.

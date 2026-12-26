@@ -5,11 +5,13 @@ BAD=set(l.split('#')[0].strip() for l in open('odbaceno.txt'))
 BEZ=set(open('bez-objasnjenja.txt').read().split('\n')) if os.path.exists('bez-objasnjenja.txt') else set()
 fp=lambda t:re.sub(r'\s+',' ',unicodedata.normalize('NFC',t.lower())).strip()
 def pisi(s,R):
+  E=dict(l.rstrip('\n').split('\t',1) for l in open(f'objasnjenja/{s}.tsv'))   # dopuna gdje simulator nema pouzdano objašnjenje
   seen=set();o=[]
   for r in sorted(R,key=lambda r:(-r[0],r[1],r[2])):
     f=fp(r[3])
     if f in seen or f'{s} {r[0]}-{r[1]} {r[2]}' in BAD:continue
     if f'{s} {r[0]}-{r[1]} {r[2]}' in BEZ:r[6]=''   # objašnjenje nije pouzdano
+    r[6]=E.get(f'{r[0]}-{r[1]} {r[2]}',r[6])
     seen.add(f);o.append(r)
   open(OUT+s+'.json','w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False) for x in o)+'\n]\n');print(s,len(o),'pitanja')
 TEMA=dict(br='brojevi',skupovi='brojevi',fin='brojevi',pos='brojevi',al='algebra',alg='algebra',je='algebra',jed='algebra',ne='algebra',lin='funkcije',kv='funkcije',fun='funkcije',komp='funkcije',exp='eksplog',ek='eksplog',eks='eksplog',log='eksplog',trig='trigonometrija',trg='trigonometrija',geom='geometrija',geo='geometrija',ge='geometrija',anal='analiticka',koo='analiticka',kon='analiticka',vek='analiticka',vekt='analiticka')

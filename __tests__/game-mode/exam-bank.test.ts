@@ -23,6 +23,7 @@ describe.each(SUBJECTS)('ispitna pitanja: %s', (subjectId) => {
       expect(question.answers.length, question.id).toBeLessThanOrEqual(4)
       expect(new Set(question.answers.map((answer) => answer.text)).size, question.id).toBe(question.answers.length)
       expect(question.answers.some((answer) => answer.id === question.correctAnswerId), question.id).toBe(true)
+      expect(question.explanation.trim(), question.id).not.toBe('')
       expect(question.prompt.length, question.id).toBeLessThanOrEqual(200)
       expect([question.prompt, ...question.answers.map((answer) => answer.text)].join(' '), question.id).not.toMatch(/[\uf000-\uf8ff\ufffd\u0400-\u04ff]/)
     }
