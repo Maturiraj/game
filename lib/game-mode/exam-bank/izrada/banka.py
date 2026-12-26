@@ -13,6 +13,7 @@ for s,i in M.items():
     id=f"{i} {r['y']}-{r['k']} {r['n']}"
     if id in FIX:   # zalutala oznaka iz stupca za odgovore
       r['q']=re.sub(r'(^|\s)[A-D]\.\s',r'\1',r['q'],count=1);r['o']=[re.sub(r'\s[A-D]\.$','',x) for x in r['o']]
+    if i=='fiz':r['q'],r['o']=[re.sub(r'(?<=[A-Za-z]) /(?=\d)','/',x) for x in [r['q']]][0],[re.sub(r'(?<=[A-Za-z]) /(?=\d)','/',x) for x in r['o']]
     f=fp(r['q'])
     if f in seen or id in BAD:continue
     seen.add(f);o.append([r['y'],r['k'],r['n'],r['q'],r['o'],r['a']])

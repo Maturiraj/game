@@ -15,5 +15,6 @@ python3 parsiraj.py POV GEO
 BANKA_IZLAZ=/put/do/lib/game-mode/exam-bank/ python3 banka.py
 ```
 
+- `usporedi.py POV GEO` neovisno provjerava banku drugim čitačem PDF-a: ključ po položaju na stranici i tekst svih odgovora.
 - `indeksi.py` vraća eksponente i indekse prema položaju znakova u PDF-u. Nesigurna pitanja odbacuje.
 - `odbaceno.txt` navodi pitanja izbačena nakon pregleda, s razlogom. `slova.txt` navodi pitanja iz kojih je uklonjena zalutala oznaka.

@@ -84,7 +84,7 @@ if __name__=='__main__':
           n=q['n']
           q['q']=[re.sub(r'\s{4,}[A-E]\.(?=\s|$)','',x) for x in q['q']]
           if len(q['o'])<3 or n not in ky or n in seen:C['bez para/ne MC']+=1;continue
-          seen.add(n);t=re.sub(r'(?<=[\w.,)?]) [A-E]\.(?= [a-zčćšđž])| [A-E]\.$','',norm(' '.join(q['q'])));o=[norm(q['o'][k]) for k in sorted(q['o'])];a=ky[n]
+          seen.add(n);t=re.sub(r'(?<=[\w.,)?]) [A-E]\.(?= (?!coli)[a-zčćšđž])| [A-E]\.$','',norm(' '.join(q['q'])));o=[norm(q['o'][k]) for k in sorted(q['o'])];a=ky[n]
           if a not in q['o']:C['ključ izvan ponuđenog']+=1;continue
           if n in tx:
             chk[0]+=1;x=norm(q['o'][a]);y=tx[n].rstrip('.')
