@@ -4,6 +4,9 @@ import { optionalGameAdmin, requireGameUser } from '@/lib/game-mode/server'
 import { verifyGameManifest } from '@/lib/game-mode/signing'
 import { applyMasteryEvidence, canonicalAnswerIsCorrect, EVIDENCE_WEIGHTS } from '@/lib/learning/hrv-engine'
 
+// Istekao token vrijedi samo za zatvaranje vlastite nezavršene sesije, najdulje ovoliko od početka runde.
+const LATE_LIMIT_MS = 7 * 86400000
+
 type ClientAttempt = {
   questionId?: string
   answerId?: string | null
@@ -21,8 +24,12 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
   try {
     const { sessionId } = await context.params
     const body = await request.json()
-    const manifest = verifyGameManifest(String(body.token ?? ''))
+    const manifest = verifyGameManifest(String(body.token ?? ''), { allowExpired: true })
     if (manifest.id !== sessionId) return NextResponse.json({ error: 'Sesija se ne podudara.' }, { status: 400 })
+    const expired = new Date(manifest.expiresAt).getTime() < Date.now()
+    if (expired && !(Date.now() - new Date(manifest.createdAt).getTime() <= LATE_LIMIT_MS)) {
+      return NextResponse.json({ error: 'Rezultat je istekao.' }, { status: 410 })
+    }
     const allowedIds = new Set([...manifest.questions, ...manifest.postCheck].map((question) => question.id))
     const attempts = (Array.isArray(body.attempts) ? body.attempts : []).slice(0, 30) as ClientAttempt[]
     const normalized = attempts.map((attempt, index) => {
@@ -47,11 +54,14 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
     const admin = optionalGameAdmin()
     // Ponovljeno slanje ne smije dvaput ubrojiti isti dokaz u savladanost.
     let replay = false
+    // Bez baze se vlasnik isteklog tokena ne može provjeriti.
+    if (expired && !admin) return NextResponse.json({ error: 'Sesija je istekla.' }, { status: 400 })
     if (admin) {
       const { data: session, error } = await admin.from('game_sessions').select('status').eq('id', sessionId).eq('user_id', user.id).maybeSingle()
       if (error) throw error
       if (!session) return NextResponse.json({ error: 'Sesija nije pronađena.' }, { status: 404 })
       replay = session.status === 'completed'
+      if (expired && replay) return NextResponse.json({ error: 'Sesija je istekla.' }, { status: 400 })
     }
     if (admin && !replay) {
       const rows = normalized.flatMap((attempt) => attempt.question.conceptIds.map((conceptId) => ({

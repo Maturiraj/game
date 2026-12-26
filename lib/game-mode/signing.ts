@@ -17,7 +17,7 @@ export function signGameManifest(manifest: GameManifest) {
   return `${payload}.${signature(payload)}`
 }
 
-export function verifyGameManifest(token: string): GameManifest {
+export function verifyGameManifest(token: string, { allowExpired = false } = {}): GameManifest {
   const [payload, suppliedSignature] = token.split('.')
   if (!payload || !suppliedSignature) throw new Error('Neispravan token sesije.')
   const expected = Buffer.from(signature(payload))
@@ -26,6 +26,6 @@ export function verifyGameManifest(token: string): GameManifest {
     throw new Error('Potpis sesije nije valjan.')
   }
   const manifest = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as GameManifest
-  if (new Date(manifest.expiresAt).getTime() < Date.now()) throw new Error('Sesija je istekla.')
+  if (!allowExpired && new Date(manifest.expiresAt).getTime() < Date.now()) throw new Error('Sesija je istekla.')
   return manifest
 }

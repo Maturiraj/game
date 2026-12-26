@@ -110,6 +110,12 @@ export default function GameRunner({ sessionId }: { sessionId: string }) {
     try {
       const response = await fetch(`/api/game/sessions/${sessionId}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: stored.token, attempts: nextAttempts }) })
       const payload = await response.json()
+      if (response.status === 410) {
+        localStorage.removeItem(`maturiraj:game-checkpoint:${sessionId}`)
+        localStorage.removeItem(`maturiraj:game-pending:${sessionId}`)
+        setError(payload.error)
+        return
+      }
       if (!response.ok) throw new Error(payload.error || 'Rezultat nije spremljen.')
       localStorage.removeItem(`maturiraj:game-checkpoint:${sessionId}`)
       localStorage.removeItem(`maturiraj:game-pending:${sessionId}`)

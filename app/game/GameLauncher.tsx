@@ -35,8 +35,10 @@ export default function GameLauncher({ initialRecipe, chapterSlug }: { initialRe
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const [expired, setExpired] = useState(false)
+
   useEffect(() => {
-    if (user?.id) void sendPendingResults(user.id)
+    if (user?.id) void sendPendingResults(user.id).then((value) => { if (value) setExpired(true) })
   }, [user?.id])
 
   async function start() {
@@ -81,6 +83,7 @@ export default function GameLauncher({ initialRecipe, chapterSlug }: { initialRe
         <label><input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} /> Bez akcijske animacije</label>
         <label><input type="checkbox" checked={semanticMode} onChange={(event) => setSemanticMode(event.target.checked)} /> Samo semantički kviz</label>
       </fieldset>
+      {expired && <p className="gm-note" role="status">Spremljeni rezultat ranije runde je istekao i nije upisan.</p>}
       {error && <p className="gm-error" role="alert">{error}</p>}
       <button className="gm-primary" type="button" onClick={start} disabled={loading}>{loading ? 'Pripremam rundu…' : 'Pokreni rundu'}</button>
       <p className="gm-note">8–12 pitanja · možeš izaći u svakom trenutku · ista vrijednost nagrada u svim načinima</p>
