@@ -1,15 +1,22 @@
 import { randomUUID } from 'node:crypto'
-import { getLaunchCroatianQuestions, promptFingerprint } from './hrv-registry'
+import { promptFingerprint } from './hrv-registry'
+import { getLaunchQuestions } from './registry'
+import { isAboutSuffering } from './sensitive'
 import { hashSeed, shuffledCopy } from './seeded'
 import {
   GAME_RUNTIME_VERSION,
   HRV_CONTENT_VERSION,
+  EXAM_BANK_VERSION,
   type GameAccessibility,
   type GameManifest,
+  type GameQuestion,
+  type PublicGameQuestion,
   type GameRecipe,
+  type GameSubjectId,
 } from './types'
 
 export type CreateGameSessionInput = {
+  subjectId?: GameSubjectId
   recipe: GameRecipe
   chapterSlug?: string | null
   conceptIds?: string[]
@@ -19,7 +26,7 @@ export type CreateGameSessionInput = {
   questionCount?: number
 }
 
-function matchesConcept(question: ReturnType<typeof getLaunchCroatianQuestions>[number], concepts: string[]) {
+function matchesConcept(question: GameQuestion, concepts: string[]) {
   return concepts.length === 0 || question.conceptIds.some((concept) => concepts.includes(concept))
 }
 
@@ -33,10 +40,21 @@ function deduplicate<T extends { prompt: string }>(questions: T[]) {
   })
 }
 
+/** Izričit popis polja, da novo tajno polje nikad ne prođe samo od sebe. */
+export function toPublicQuestion({ id, subjectId, conceptIds, chapterSlug, mode, prompt, answers, source }: GameQuestion): PublicGameQuestion {
+  return { id, subjectId, conceptIds, chapterSlug, mode, prompt, answers, source }
+}
+
 export function buildCroatianGameManifest(input: CreateGameSessionInput): GameManifest {
+  return buildGameManifest({ ...input, subjectId: 'hrv' })
+}
+
+export function buildGameManifest(input: CreateGameSessionInput): GameManifest {
+  const subjectId = input.subjectId ?? 'hrv'
   const seed = input.seed ?? hashSeed(`${Date.now()}:${randomUUID()}`)
-  const questionCount = Math.max(8, Math.min(12, input.questionCount ?? 10))
-  const approved = getLaunchCroatianQuestions()
+  const questionCount = Math.max(8, Math.min(12, Math.trunc(Number(input.questionCount ?? 10)) || 10))
+  const isFlight = !input.accessibility?.reducedMotion && !input.accessibility?.semanticMode
+  const approved = getLaunchQuestions(subjectId).filter((question) => !isFlight || !isAboutSuffering(question))
   const concepts = (input.conceptIds ?? []).filter(Boolean)
   const errorIds = new Set(input.errorQuestionIds ?? [])
   let restrictFallback = input.recipe === 'chapter_boost'
@@ -52,7 +70,8 @@ export function buildCroatianGameManifest(input: CreateGameSessionInput): GameMa
       !errorIds.has(question.id) && question.conceptIds.some((concept) => mistakeConcepts.has(concept))
     )
     preferred = [...shuffledCopy(mistakes, `${seed}:mistakes`), ...shuffledCopy(related, `${seed}:related`)]
-    restrictFallback = mistakes.length > 0
+    // Ispitna banka nema koncepte, pa se runda pogrešaka dopunjava ostalim pitanjima predmeta.
+    restrictFallback = subjectId === 'hrv' && mistakes.length > 0
   } else {
     preferred = shuffledCopy(preferred, `${seed}:preferred`)
   }
@@ -65,32 +84,37 @@ export function buildCroatianGameManifest(input: CreateGameSessionInput): GameMa
   if (questions.length < 8) throw new Error('Nema dovoljno odobrenih pitanja za ovu rundu.')
 
   const sessionPromptKeys = new Set(questions.map((question) => promptFingerprint(question.prompt)))
+  const usedInPostCheck = new Set<string>()
   const postCheck = questions.map((question, index) => {
     const alternative = shuffledCopy(
       approved.filter((candidate) =>
+        !usedInPostCheck.has(candidate.id) &&
         !sessionPromptKeys.has(promptFingerprint(candidate.prompt)) &&
         candidate.conceptIds.some((concept) => question.conceptIds.includes(concept))
       ),
       `${seed}:post:${index}`
     )[0]
-    return alternative ? { ...alternative, mode: 'post_check' as const } : null
+    if (!alternative) return null
+    usedInPostCheck.add(alternative.id)
+    const answers = shuffledCopy(alternative.answers, `${seed}:post-answers:${index}`)
+    return toPublicQuestion({ ...alternative, answers, mode: 'post_check' })
   }).filter((question): question is NonNullable<typeof question> => Boolean(question)).slice(0, 3)
 
   const createdAt = new Date()
   const expiresAt = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000)
   return {
     id: randomUUID(),
-    subjectId: 'hrv',
+    subjectId,
     recipe: input.recipe,
     seed,
-    contentVersion: HRV_CONTENT_VERSION,
+    contentVersion: subjectId === 'hrv' ? HRV_CONTENT_VERSION : EXAM_BANK_VERSION,
     runtimeVersion: GAME_RUNTIME_VERSION,
     createdAt: createdAt.toISOString(),
     expiresAt: expiresAt.toISOString(),
     chapterSlug: input.chapterSlug ?? null,
     accessibility: input.accessibility ?? {},
     experimentVariant: 'runner',
-    questions: questions.map((question, index) => ({
+    questions: questions.map((question, index) => toPublicQuestion({
       ...question,
       answers: shuffledCopy(question.answers, `${seed}:answers:${index}`),
     })),

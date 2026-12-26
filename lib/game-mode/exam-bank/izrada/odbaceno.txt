@@ -1,0 +1,105 @@
+pov 2026-II 15 # TXT: question truncated, only "stoljeća?" is left
+pov 2023-II 11 # TXT: wrong century in the question; the Uskok War and the resettlement of the Uskoks were in the early 17th century, not the 16th
+pov 2022-I 10 # KEY: "obnovu monarhije" is the 1660 Restoration; the Glorious Revolution (1688) brought parliamentary monarchy, and no option says so
+pov 2020-II 7 # KEY: the revolt of the two Batos was crushed by Tiberius (later emperor), not August; Tiberije is an option
+pov 2017-I 33 # TXT: wrong month in the question; the Sicily landing was in July 1943, and Mussolini was dismissed on 25 July, before August
+pov 2017-II 33 # TXT: wrong year in the question; the Katyn massacre was in 1940, not 1941
+pov 2016-I 12 # KEY: Tang (618) unified medieval China long before Ming (1368), so Tang is the first among the options
+pov 2016-II 8 # KEY: Tragurion and Epetion were colonies of Issa, not Pharos; "Ise" should be correct
+pov 2016-II 63 # KEY: ambiguous; Habsburg Rudolf I (1273) ruled before the Luxembourgs (1308), so the order Habsburgovci → Luksemburgovci is also defensible
+pov 2015-II 33 # KEY: the Vidovdan constitution named the state "Kraljevina Srba, Hrvata i Slovenaca"; "Kraljevstvo" was the name before 1921
+pov 2010-I 13 # TXT: question is in Hungarian (minority-language exam) and garbled ("nyomtatásának nyomtatását")
+pov 2010-I 19 # TXT: question is in Hungarian (minority-language exam), and the date reads "3o-án" with a letter o
+pov 2010-I 19 # OLD: since 2020, 30 May is Dan državnosti, no longer Dan Hrvatskoga sabora
+soc 2020-II 2 # TXT: wrong name in the marked option, "Cecile W. Mills" should be "Charles W. Mills"
+soc 2014-I 8 # KEY: "društveni položaj" and "društveni status" are synonyms, and a place in the social structure is precisely a položaj, so both fit
+geo 2024-II 5 # KEY: označena hladna uzlazna strujanja, a koraljni grebeni trebaju toplo more; očekivano topla uzlazna strujanja
+geo 2019-I 10 # KEY: označen ugar, a u vodocrpilišnoj zoni nedopuštena je primjena umjetnoga gnojiva
+geo 2017-I 33 # KEY: označen Velebit, ali njegova je jezgra paleozojska; najmlađe stijene ima Bilogora (pliocen)
+geo 2019-II 17 # KEY: i robot se vezuje uz treću industrijsku revoluciju, ne samo mikroprocesor
+psi 2025-II 27 # KEY: i "Preporučili dermatolozi" (autoritet izvora) klasičan je periferni put uvjeravanja
+psi 2020-II 4 # KEY: hipotalamus regulira i spavanje, pa je i ta opcija točna
+geo 2010-II 11 # TXT: pitanje je na talijanskome jeziku
+geo 2017-I 25 # OLD: regija Midi-Pyrénées ukinuta je 2016.; Toulouse je sada u regiji Occitanie
+geo 2016-II 14 # OLD: najmlađi je park prirode Dinara (2021.), ne Lastovsko otočje
+geo 2014-I 6 # OLD: Venezuela je danas izrazito emigracijska država, ne najvažnija imigracijska
+geo 2014-II 4 # OLD: WMO je 2020. priznao –69,6 °C na Grenlandu (Klinck) kao minimum sjeverne polutke
+geo 2013-II 16 # OLD: od 2017. i Zadarska županija ima UNESCO-ovu baštinu (zadarske zidine, bukove šume Paklenice), pa su dva odgovora točna
+geo 2010-I 10 # OLD: vodeća azijska financijska središta danas su Hong Kong i Singapur, ne Tokyo
+bio 2023-II 40 # KEY: željezni otpad (čelik) također se može neograničeno reciklirati bez gubitka kvalitete, pa su dva odgovora točna
+bio 2018-I 30 # KEY: većina škroba razgrađuje se u tankome crijevu (amilaza gušterače), a označena su usta
+bio 2016-I 20 # KEY: i pepelnica (Blumeria graminis) parazitira na pšenici, pa rđe nisu jedini točan odgovor
+kem 2023-I 6 # TXT: izgubljen eksponent u jedinici svih odgovora ("mol dm –3" umjesto mol dm⁻³)
+kem 2023-I 17 # TXT: izgubljen eksponent u odgovorima ("10 –19 J", "10 –14 J" umjesto 10⁻¹⁹, 10⁻¹⁴)
+kem 2022-II 12 # CTX: nedostaje slika piktograma
+kem 2021-I 31 # TXT: izgubljeni eksponenti u pitanju i odgovorima ("dm –3", "10 –5" umjesto dm⁻³, 10⁻⁵)
+kem 2021-II 24 # TXT: izgubljeni eksponenti u odgovorima ("10 -3 mol" umjesto 10⁻³ mol)
+kem 2021-II 35 # CTX: nedostaje slika piktograma; odstranjivač laka nosi i oznaku zapaljivo i nadražujuće
+kem 2015-II 27 # TXT: nedostaje ravnotežna strelica u jednadžbi (PCl₅(g) ⇌ PCl₃(g) + Cl₂(g))
+kem 2014-II 30 # TXT: nedostaju ravnotežne strelice u svim četirima jednadžbama
+kem 2014-II 35 # TXT: nedostaje ravnotežna strelica između H₂O(ℓ) i HCN(aq)
+kem 2014-II 38 # TXT: nedostaje ravnotežna strelica u odgovoru s CH₃COOH (između H₂O(ℓ) i H₃O⁺)
+kem 2013-II 28 # TXT: nedostaje ravnotežna strelica između 3 B₂(g) i 2 AB₃(g)
+kem 2012-I 14 # KEY: i CH₂Cl₂ je polarna molekula, pa su dva odgovora točna (CH₂Cl₂ i HCl)
+kem 2012-I 16 # KEY: ni molekule butanala međusobno ne tvore vodikove veze, pa su dva odgovora točna (etan i butanal)
+kem 2012-I 32 # TXT: nedostaje ravnotežna strelica između B(g) i AB(g)
+fiz 2020-II 21 # TXT: izgubljen korijen u točnome odgovoru ("2 puta" umjesto √2 puta), pa je jednak odgovoru "dva puta"
+fiz 2015-II 21 # TXT: raspadnut zapis nuklida ("ZA X ?" umjesto X s masenim brojem A i rednim brojem Z)
+fiz 2011-II 8 # TXT: zalutali ostatak slike "4Q Q" na kraju zadnjega odgovora
+fiz 2010-I 10 # TXT: cijelo je pitanje na talijanskome jeziku
+inf 2023-II 9 # CTX: nedostaje slika strukture mapa
+inf 2021-I 18 # TXT: zadnji odgovor vjerojatno odrezan, nedostaje naredba izlaz(s)
+inf 2017-II 2 # CTX: nema pitanja, samo uvodna rečenica; nedostaje primjer URL-a s označenim dijelom
+inf 2016-I 19 # TXT: treći odgovor odrezan nakon "činiti", četvrti nedostaje
+pig 2023-II 20 # KEY: since the 2010 constitutional change Sabor appoints only 2 of the 11 DSV members (two MPs), not the members in general; no other option is right
+pig 2022-II 24 # OLD: misdemeanour courts were merged into municipal courts on 1 Jan 2019 (NN 67/18), so "općinski" is now right in most of Croatia
+pig 2020-I 23 # KEY: open market operations also control money supply and bank liquidity, so two options are right
+pig 2020-I 24 # KEY: a central bank in the EU (HNB included) is forbidden to lend to the state (Art. 123 TFEU); marked option says it does
+pig 2017-II 25 # OLD: Croatia has used the euro since 2023; there is no separate domestic currency and price stability is set by the ECB with the Eurosystem
+eti 2015-I 9 # KEY: right to education is second generation; private property is first generation (as in eti 2021-II 11)
+vje 2016-II 6 # KEY: Georges Lemaitre proposed the expanding universe (1927) before Hubble's 1929 observations; he is an equally or more correct answer
+gla 2026-II 1 # CTX: tempo of a played excerpt
+gla 2026-II 14 # CTX: order of instruments in a played excerpt
+gla 2024-II 7 # CTX: melody of a played excerpt
+gla 2022-I 17 # CTX: harmony of a played excerpt
+gla 2022-II 12 # CTX: dynamics of a played excerpt
+gla 2017-II 28 # CTX: rhythm of a played excerpt
+gla 2017-II 34 # CTX: metre of a played excerpt
+gla 2017-II 37 # CTX: instrument opening the first theme of an unnamed played piece
+gla 2013-I 23 # CTX: opening melody of a played excerpt
+gla 2013-I 26 # CTX: accompaniment figure of a played excerpt or score
+gla 2013-I 28 # CTX: chords in a played excerpt or score
+geo 2020-I 29 # sumnja recenzenta: sporno ili ovisi o izvoru
+geo 2021-II 15 # sumnja recenzenta: sporno ili ovisi o izvoru
+geo 2015-II 13 # sumnja recenzenta: sporno ili ovisi o izvoru
+psi 2021-II 14 # sumnja recenzenta: sporno ili ovisi o izvoru
+pov 2025-II 21 # sumnja recenzenta: sporno ili ovisi o izvoru
+pov 2017-I 8 # sumnja recenzenta: sporno ili ovisi o izvoru
+pov 2018-I 23 # sumnja recenzenta: sporno ili ovisi o izvoru
+soc 2017-I 18 # sumnja recenzenta: sporno ili ovisi o izvoru
+soc 2019-II 15 # sumnja recenzenta: sporno ili ovisi o izvoru
+bio 2026-II 17 # sumnja recenzenta: sporno ili ovisi o izvoru
+bio 2025-I 10 # sumnja recenzenta: sporno ili ovisi o izvoru
+bio 2016-II 43 # sumnja recenzenta: sporno ili ovisi o izvoru
+kem 2019-I 1 # sumnja recenzenta: sporno ili ovisi o izvoru
+fiz 2024-I 23 # sumnja recenzenta: sporno ili ovisi o izvoru
+pig 2026-I 23 # sumnja recenzenta: sporno ili ovisi o izvoru
+pig 2026-I 21 # sumnja recenzenta: sporno ili ovisi o izvoru
+pig 2013-II 19 # sumnja recenzenta: sporno ili ovisi o izvoru
+eti 2012-II 19 # sumnja recenzenta: sporno ili ovisi o izvoru
+vje 2022-I 14 # sumnja recenzenta: sporno ili ovisi o izvoru
+gla 2019-II 9 # sumnja recenzenta: sporno ili ovisi o izvoru
+geo 2019-II 27 # bliski duplikat novijega pitanja
+geo 2016-II 11 # bliski duplikat novijega pitanja
+bio 2022-I 14 # bliski duplikat novijega pitanja
+bio 2021-II 13 # bliski duplikat novijega pitanja
+kem 2014-II 14 # bliski duplikat novijega pitanja
+kem 2015-II 4 # bliski duplikat novijega pitanja
+kem 2013-II 21 # bliski duplikat novijega pitanja
+psi 2020-I 4 # bliski duplikat novijega pitanja
+inf 2024-II 6 # bliski duplikat novijega pitanja
+eti 2025-II 13 # bliski duplikat novijega pitanja
+vje 2023-I 2 # bliski duplikat novijega pitanja
+bio 2022-II 14 # bliski duplikat novijega pitanja
+psi 2019-I 5 # bliski duplikat novijega pitanja
+bio 2020-I 37 # bliski duplikat novijega pitanja

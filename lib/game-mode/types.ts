@@ -2,11 +2,15 @@ export type GameRecipe = 'quick_review' | 'mistake_review' | 'chapter_boost'
 export type GameQuestionMode = 'runner' | 'classic_quiz' | 'post_check'
 export type ReviewStatus = 'candidate' | 'approved' | 'rejected' | 'flagged'
 
-export type CroatianGameQuestion = {
+/** Predmeti koje igra poznaje. Dostupan je samo onaj koji ima svijet i pitanja. */
+export const GAME_SUBJECTS = ['hrv', 'pov', 'geo', 'bio', 'kem', 'fiz', 'soc', 'psi', 'pig', 'fil', 'inf', 'eti', 'vje', 'gla'] as const
+export type GameSubjectId = (typeof GAME_SUBJECTS)[number]
+
+export type GameQuestion = {
   id: string
   sourceQuestionId: string
   sourceExamKey: string
-  subjectId: 'hrv'
+  subjectId: GameSubjectId
   topicId: string
   conceptIds: string[]
   chapterSlug: string | null
@@ -25,6 +29,13 @@ export type CroatianGameQuestion = {
   runnerEligibility: { eligible: boolean; reason: string }
 }
 
+export type CroatianGameQuestion = GameQuestion & { subjectId: 'hrv' }
+
+/** Dio pitanja koji smije u preglednik. Rješenje i objašnjenje stižu tek nakon odgovora. */
+export type PublicGameQuestion = Pick<GameQuestion, 'id' | 'subjectId' | 'conceptIds' | 'chapterSlug' | 'mode' | 'prompt' | 'answers' | 'source'>
+
+export type AnswerVerdict = { correct: boolean; correctAnswerId: string; explanation: string }
+
 export type GameAccessibility = {
   motorAssist?: boolean
   reducedMotion?: boolean
@@ -33,7 +44,7 @@ export type GameAccessibility = {
 
 export type GameManifest = {
   id: string
-  subjectId: 'hrv'
+  subjectId: GameSubjectId
   recipe: GameRecipe
   seed: number
   contentVersion: string
@@ -43,9 +54,10 @@ export type GameManifest = {
   chapterSlug: string | null
   accessibility: GameAccessibility
   experimentVariant: 'control' | 'runner'
-  questions: CroatianGameQuestion[]
-  postCheck: CroatianGameQuestion[]
+  questions: PublicGameQuestion[]
+  postCheck: PublicGameQuestion[]
 }
 
 export const HRV_CONTENT_VERSION = 'hrv-discere-v1'
+export const EXAM_BANK_VERSION = 'ncvvo-v1'
 export const GAME_RUNTIME_VERSION = 'runner-v1'
