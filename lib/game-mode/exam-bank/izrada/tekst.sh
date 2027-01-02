@@ -1,0 +1,1 @@
+find "$@" -name '*.pdf' -not -iname '*konc*' -not -iname '* ITA*' -not -iname '* SRP*' -print0 | xargs -0 -P 3 -I{} sh -c 'f="{}"; [ -s "${f%.pdf}.txt" ] || timeout 60 pdftotext -layout "$f" "${f%.pdf}.txt" 2>/dev/null'

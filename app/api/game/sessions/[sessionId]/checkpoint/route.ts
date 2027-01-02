@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { optionalGameAdmin, requireGameUser } from '@/lib/game-mode/server'
+import { MAX_ROUND_ATTEMPTS } from '@/lib/game-mode/round'
 import { verifyGameManifest } from '@/lib/game-mode/signing'
 
 export async function PATCH(request: Request, context: { params: Promise<{ sessionId: string }> }) {
@@ -13,7 +14,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ sessi
     const checkpoint = {
       questionIndex: Math.max(0, Number(body.checkpoint?.questionIndex ?? 0)),
       phase: String(body.checkpoint?.phase ?? 'reading_question'),
-      lockedAnswers: Array.isArray(body.checkpoint?.lockedAnswers) ? body.checkpoint.lockedAnswers.slice(0, 20) : [],
+      lockedAnswers: Array.isArray(body.checkpoint?.lockedAnswers) ? body.checkpoint.lockedAnswers.slice(0, MAX_ROUND_ATTEMPTS) : [],
       savedAt: new Date().toISOString(),
     }
     const admin = optionalGameAdmin()
