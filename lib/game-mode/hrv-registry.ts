@@ -125,8 +125,20 @@ function getChapter(question: LegacyQuestion, concepts: string[], mapped: any) {
   }
 }
 
+function runnerPrompt(question: LegacyQuestion) {
+  const raw = String(question.q ?? '').trim()
+  // Kratki dvostih stane u igru. Zadrži granicu stihova u jednoretčanom prikazu.
+  if (question.topic === 'jez_stil' || question.topic === 'knj_versif') {
+    const lines = raw.split(/\r?\n/).map(normalizeText).filter(Boolean)
+    if (lines.length === 3 && /stih/i.test(lines[0]) && !/podcrtan/i.test(raw)) {
+      return lines[0] + '\n' + lines.slice(1).join(' / ')
+    }
+  }
+  return raw
+}
+
 function eligibility(question: LegacyQuestion, isLiteratureFact: boolean) {
-  const prompt = String(question.q ?? '').trim()
+  const prompt = runnerPrompt(question)
   const answers = Array.isArray(question.opts) ? question.opts : []
   const key = question.sol?.cl
   if (question.type !== 'mc') return { eligible: false, reason: 'not_multiple_choice' }
@@ -169,7 +181,7 @@ function transform(exam: LegacyExam, question: LegacyQuestion): CroatianGameQues
     conceptIds,
     chapterSlug: getChapter(question, conceptIds, mapped),
     mode: 'runner',
-    prompt: normalizeText(question.q),
+    prompt: normalizeText(runnerPrompt(question)),
     answers,
     correctAnswerId: String(question.sol?.cl ?? ''),
     explanation: normalizeText(question.exp),
