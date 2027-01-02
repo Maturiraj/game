@@ -1,0 +1,32 @@
+namespace game
+
+// FNV-1a over ASCII seed bytes. JS charCodeAt also accepts non-ASCII UTF-16.
+pub fn hash_seed_ascii(seed: str) -> u64 {
+    let hash: u64 = 2166136261
+    for i in 0..seed.len() {
+        hash = ((hash ^ seed.byte(i).to_u64()) * 16777619) & 4294967295
+    }
+    hash
+}
+
+// Return the next state and the unsigned 32-bit output of Mulberry32.
+pub fn next_random(state: u64) -> (u64, u64) {
+    let s = (state + 1831565813) & 4294967295
+    let a = ((s ^ (s >> 15)) * (s | 1)) & 4294967295
+    let b = ((a ^ (a >> 7)) * (a | 61)) & 4294967295
+    let c = a ^ ((a + b) & 4294967295)
+    (s, (c ^ (c >> 14)) & 4294967295)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for seed in ["", "a", "matura", "123", "test-42"] {
+        let hash = hash_seed_ascii(seed)
+        std.sys.Stdio.write_out("$hash\n")?
+        let state = hash
+        for _ in 0..10 {
+            let pair = next_random(state)
+            state = pair.0
+            std.sys.Stdio.write_out("${pair.1}\n")?
+        }
+    }
+}
