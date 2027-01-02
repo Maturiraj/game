@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/hooks/useAuth'
 import type { GameRecipe } from '@/lib/game-mode/types'
 import { trackEvent } from '@/lib/analytics/tracker'
+import { sendPendingResults } from '@/lib/game-mode/pending'
 
 const RECIPES: Array<{ id: GameRecipe; title: string; description: string; icon: string }> = [
   { id: 'quick_review', title: 'Brzo ponavljanje', description: '10 pitanja, oko 5 minuta', icon: '⚡' },
@@ -34,6 +35,12 @@ export default function GameLauncher({ initialRecipe, chapterSlug }: { initialRe
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const [expired, setExpired] = useState(false)
+
+  useEffect(() => {
+    if (user?.id) void sendPendingResults(user.id).then((value) => { if (value) setExpired(true) })
+  }, [user?.id])
+
   async function start() {
     setLoading(true)
     setError('')
@@ -49,7 +56,7 @@ export default function GameLauncher({ initialRecipe, chapterSlug }: { initialRe
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error || 'Runda nije pokrenuta.')
       trackEvent({ name: 'game_session_started', meta: { subject: 'hrv', recipe, variant: payload.manifest.experimentVariant, question_count: payload.manifest.questions.length } })
-      sessionStorage.setItem(`maturiraj:game:${payload.manifest.id}`, JSON.stringify(payload))
+      sessionStorage.setItem(`maturiraj:game:${payload.manifest.id}`, JSON.stringify({ ...payload, userId: user?.id }))
       router.push(`/game/runner/${payload.manifest.id}`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Runda nije pokrenuta.')
@@ -76,6 +83,7 @@ export default function GameLauncher({ initialRecipe, chapterSlug }: { initialRe
         <label><input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} /> Bez akcijske animacije</label>
         <label><input type="checkbox" checked={semanticMode} onChange={(event) => setSemanticMode(event.target.checked)} /> Samo semantički kviz</label>
       </fieldset>
+      {expired && <p className="gm-note" role="status">Spremljeni rezultat ranije runde je istekao i nije upisan.</p>}
       {error && <p className="gm-error" role="alert">{error}</p>}
       <button className="gm-primary" type="button" onClick={start} disabled={loading}>{loading ? 'Pripremam rundu…' : 'Pokreni rundu'}</button>
       <p className="gm-note">8–12 pitanja · možeš izaći u svakom trenutku · ista vrijednost nagrada u svim načinima</p>
