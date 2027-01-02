@@ -201,11 +201,21 @@ export function getCroatianQuestionRegistry() {
   }))
 }
 
+// Pravopisne upute često su iste za različite skupove riječi. Sačuvaj
+// dijakritike, velika slova i spojnice, zanemari redoslijed odgovora.
+// U jednoj partiji session.ts i dalje izbjegava ponavljanje iste upute.
+export function registryFingerprint(question: Pick<CroatianGameQuestion, 'prompt' | 'topicId' | 'answers'>) {
+  const prompt = promptFingerprint(question.prompt)
+  if (!prompt || question.topicId !== 'jez_pravopis') return prompt
+  const choices = question.answers.map(({ text }) => normalizeText(text).normalize('NFC')).sort()
+  return JSON.stringify([prompt, choices])
+}
+
 export function getApprovedCroatianQuestions() {
   const seen = new Set<string>()
   return getCroatianQuestionRegistry().filter((question) => {
     if (question.reviewStatus !== 'approved' || !question.runnerEligibility.eligible) return false
-    const fingerprint = promptFingerprint(question.prompt)
+    const fingerprint = registryFingerprint(question)
     if (!fingerprint || seen.has(fingerprint)) return false
     seen.add(fingerprint)
     return true
@@ -260,9 +270,9 @@ export function getCroatianValidationReport() {
   const semantic = new Map<string, string[]>()
   const issues: Array<{ questionId: string; code: string; detail: string }> = []
   registry.forEach((question) => {
-    const fingerprint = promptFingerprint(question.prompt)
+    const fingerprint = registryFingerprint(question)
     exact.set(fingerprint, [...(exact.get(fingerprint) ?? []), question.id])
-    const semanticKey = [...new Set(fingerprint.split(' ').filter((token) => token.length > 3))].sort().join(' ')
+    const semanticKey = [...new Set(promptFingerprint(question.prompt).split(' ').filter((token) => token.length > 3))].sort().join(' ')
     if (semanticKey) semantic.set(semanticKey, [...(semantic.get(semanticKey) ?? []), question.id])
     const lengths = question.answers.map((answer) => answer.text.length).filter(Boolean)
     if (lengths.length && Math.max(...lengths) - Math.min(...lengths) > 18 && Math.max(...lengths) > Math.min(...lengths) * 2.8) {
