@@ -125,8 +125,20 @@ function getChapter(question: LegacyQuestion, concepts: string[], mapped: any) {
   }
 }
 
+function runnerPrompt(question: LegacyQuestion) {
+  const raw = String(question.q ?? '').trim()
+  // Kratki dvostih stane u igru. Zadrži granicu stihova u jednoretčanom prikazu.
+  if (question.topic === 'jez_stil' || question.topic === 'knj_versif') {
+    const lines = raw.split(/\r?\n/).map(normalizeText).filter(Boolean)
+    if (lines.length === 3 && /stih/i.test(lines[0]) && !/podcrtan/i.test(raw)) {
+      return lines[0] + '\n' + lines.slice(1).join(' / ')
+    }
+  }
+  return raw
+}
+
 function eligibility(question: LegacyQuestion, isLiteratureFact: boolean) {
-  const prompt = String(question.q ?? '').trim()
+  const prompt = runnerPrompt(question)
   const answers = Array.isArray(question.opts) ? question.opts : []
   const key = question.sol?.cl
   if (question.type !== 'mc') return { eligible: false, reason: 'not_multiple_choice' }
@@ -169,7 +181,7 @@ function transform(exam: LegacyExam, question: LegacyQuestion): CroatianGameQues
     conceptIds,
     chapterSlug: getChapter(question, conceptIds, mapped),
     mode: 'runner',
-    prompt: normalizeText(question.q),
+    prompt: normalizeText(runnerPrompt(question)),
     answers,
     correctAnswerId: String(question.sol?.cl ?? ''),
     explanation: normalizeText(question.exp),
@@ -201,11 +213,21 @@ export function getCroatianQuestionRegistry() {
   }))
 }
 
+// Pravopisne upute često su iste za različite skupove riječi. Sačuvaj
+// dijakritike, velika slova i spojnice, zanemari redoslijed odgovora.
+// U jednoj partiji session.ts i dalje izbjegava ponavljanje iste upute.
+export function registryFingerprint(question: Pick<CroatianGameQuestion, 'prompt' | 'topicId' | 'answers'>) {
+  const prompt = promptFingerprint(question.prompt)
+  if (!prompt || question.topicId !== 'jez_pravopis') return prompt
+  const choices = question.answers.map(({ text }) => normalizeText(text).normalize('NFC')).sort()
+  return JSON.stringify([prompt, choices])
+}
+
 export function getApprovedCroatianQuestions() {
   const seen = new Set<string>()
   return getCroatianQuestionRegistry().filter((question) => {
     if (question.reviewStatus !== 'approved' || !question.runnerEligibility.eligible) return false
-    const fingerprint = promptFingerprint(question.prompt)
+    const fingerprint = registryFingerprint(question)
     if (!fingerprint || seen.has(fingerprint)) return false
     seen.add(fingerprint)
     return true
@@ -260,9 +282,9 @@ export function getCroatianValidationReport() {
   const semantic = new Map<string, string[]>()
   const issues: Array<{ questionId: string; code: string; detail: string }> = []
   registry.forEach((question) => {
-    const fingerprint = promptFingerprint(question.prompt)
+    const fingerprint = registryFingerprint(question)
     exact.set(fingerprint, [...(exact.get(fingerprint) ?? []), question.id])
-    const semanticKey = [...new Set(fingerprint.split(' ').filter((token) => token.length > 3))].sort().join(' ')
+    const semanticKey = [...new Set(promptFingerprint(question.prompt).split(' ').filter((token) => token.length > 3))].sort().join(' ')
     if (semanticKey) semantic.set(semanticKey, [...(semantic.get(semanticKey) ?? []), question.id])
     const lengths = question.answers.map((answer) => answer.text.length).filter(Boolean)
     if (lengths.length && Math.max(...lengths) - Math.min(...lengths) > 18 && Math.max(...lengths) > Math.min(...lengths) * 2.8) {

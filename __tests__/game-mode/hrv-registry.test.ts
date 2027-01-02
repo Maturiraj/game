@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXAMS } from '@/app/discere/hrvatski/simulator/data/exams/index.js'
-import { getApprovedCroatianQuestions, getCroatianQuestionRegistry, getCroatianRegistryReport, getLaunchCroatianQuestions, promptFingerprint } from '@/lib/game-mode/hrv-registry'
+import { getApprovedCroatianQuestions, getCroatianQuestionRegistry, getCroatianRegistryReport, getLaunchCroatianQuestions, registryFingerprint } from '@/lib/game-mode/hrv-registry'
 import { buildCroatianGameManifest } from '@/lib/game-mode/session'
 
 describe('Croatian canonical registry', () => {
@@ -16,7 +16,7 @@ describe('Croatian canonical registry', () => {
 
   it('provides a launch-sized deduplicated runner pool', () => {
     const approved = getApprovedCroatianQuestions()
-    const prompts = approved.map((question) => promptFingerprint(question.prompt))
+    const prompts = approved.map(registryFingerprint)
     const report = getCroatianRegistryReport()
     expect(approved.length).toBeGreaterThanOrEqual(300)
     expect(new Set(prompts).size).toBe(prompts.length)
@@ -27,6 +27,16 @@ describe('Croatian canonical registry', () => {
     expect((report.topics.jez_stil ?? 0) + (report.topics.knj_versif ?? 0)).toBeGreaterThanOrEqual(30)
     expect(report.topics.literature_fact).toBeGreaterThanOrEqual(40)
     expect(getLaunchCroatianQuestions()).toHaveLength(400)
+  })
+
+  it('distinguishes spelling examples but ignores reordered choices', () => {
+    const key = (texts: string[]) => registryFingerprint({
+      topicId: 'jez_pravopis', prompt: 'Koja je riječ pravilno napisana?',
+      answers: texts.map((text, i) => ({ id: 'ABCD'[i], text })),
+    })
+    expect(key(['kuća', 'kuča'])).toBe(key(['kuča', 'kuća']))
+    expect(key(['kuća', 'kuča'])).not.toBe(key(['sreća', 'sreča']))
+    expect(key(['kuća', 'kuča'])).not.toBe(key(['kuća', 'kuca']))
   })
 
   it('creates deterministic manifests and a same-concept post-check', () => {
